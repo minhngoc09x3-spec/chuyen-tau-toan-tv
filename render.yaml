@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: chuyen-tau-toan-tv
+    runtime: static
+    buildCommand: test -f public/index.html
+    staticPublishPath: ./public
+    autoDeployTrigger: commit
