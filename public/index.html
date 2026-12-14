@@ -30,7 +30,7 @@ h2.section{font-size:1.55rem;margin:25px 0 12px}
 .play{max-width:790px;margin:auto}.play h1{font-size:clamp(1.8rem,5vw,2.65rem);letter-spacing:-.023em}.card{padding:clamp(16px,4vw,30px)}
 progress{width:100%;height:12px;accent-color:var(--blue);display:block;margin:10px 0 14px}
 .prompt{font-size:clamp(1.25rem,4vw,1.75rem);line-height:1.32;margin:8px 0 14px}.topic{color:#244a96;font-weight:800}
-.actions,.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.dot{padding:6px;min-width:40px}.dot.done{background:#dff6e7}
+.actions,.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.dot{padding:6px;min-width:40px}.dot.done{background:#e5edfc}
 .figure{width:min(100%,480px);height:auto;display:block;margin:10px auto;background:#eff5ff;border-radius:13px}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tiles .choice{padding:4px}.tiles canvas{max-width:165px;margin:0 auto}
 .field{display:block;font-weight:700;margin:9px 0}.field input{display:block;width:min(215px,100%);padding:9px 12px;margin-top:5px;border:2px solid #b4c7e3;border-radius:10px;font-size:1.15rem;color:var(--ink)}
@@ -38,7 +38,7 @@ progress{width:100%;height:12px;accent-color:var(--blue);display:block;margin:10
 .feedback:not(:empty){margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff1ce;color:#634500}
 .feedback.ok:not(:empty){background:#dff6e7;color:#105c39}
 .calendar{border-collapse:collapse;width:min(100%,410px);margin:10px auto;text-align:center}.calendar td,.calendar th{border:1px solid var(--line);padding:5px 2px}.calendar caption{font-weight:800;margin-bottom:6px}.calendar th,.marked{background:#e1edff}
-.review{padding-left:23px}.review li{margin:8px 0}.score{font-size:1.55rem;font-weight:850;color:var(--blue)}
+.review{padding-left:23px}.review li{margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}.incorrect{color:#894116;font-weight:750}.score{font-size:1.55rem;font-weight:850;color:var(--blue)}
 @media(max-width:780px){.stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.hero{grid-template-columns:1fr}.hero canvas{height:auto;aspect-ratio:2;object-position:bottom}.hero-copy{padding:20px}.station{padding:12px}.ticket{font-size:.81rem}}
 
@@ -72,11 +72,12 @@ const stations = [
   ['Giải toán','✎','#ffe8d8','Chọn phép tính, tính và trả lời.'],
   ['Đo lường và thời gian','◷','#d9f5e8','Thước, cân, lít, đồng hồ và lịch.']
 ];
-let record = {stamps:[], offsets:[0,0,0,0]};
-try { const data = JSON.parse(localStorage.getItem('train-math-v1')); if (data && data.offsets && data.offsets.length === 4 && Array.isArray(data.stamps)) record = data; } catch (error) {}
-function save(){try {localStorage.setItem('train-math-v1',JSON.stringify(record));} catch (error) {}}
+let record = {stamps:[]};
+try { const data = JSON.parse(localStorage.getItem('train-math-missions-v1')); if (data && Array.isArray(data.stamps)) record = data; } catch (error) {}
+function save(){try {localStorage.setItem('train-math-missions-v1',JSON.stringify(record));} catch (error) {}}
 let game;
-const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+let random=Math.random;
+const rnd = (a,b) => a + Math.floor(random()*(b-a+1));
 const pick = items => items[rnd(0,items.length-1)];
 function shuffle(items){
   const copy = [...items];
@@ -154,7 +155,47 @@ const measures=[
   ()=>{const year=2026,month=rnd(1,12),day=rnd(3,26),start=(new Date(year,month-1,1).getDay()+6)%7,n=days[(start+day-1)%7];return q('Xem lịch',`Ngày ${day} tháng ${month} là thứ mấy?`,n,`Tìm ô số ${day} rồi nhìn lên tên cột.`,`Ngày ${day} tháng ${month} là ${n}.`,{...options([n,...shuffle(days.filter(d=>d!==n)).slice(0,3)]),calendar:[year,month,day,start]});},
   ()=>{const [prompt,unit,hint]=pick([['Một tiết học dài khoảng 35 …','phút','Một tiết học ngắn hơn một giờ.'],['Từ 8 giờ đến 9 giờ là 1 …','giờ','Hai mốc giờ cách nhau một giờ.'],['Từ thứ Hai đến thứ Ba liền sau là 1 …','ngày','Hai ngày liên tiếp cách nhau một ngày.'],['Một năm có 12 …','tháng','Các tháng được đánh số từ 1 đến 12.']]);return q('Đơn vị thời gian',prompt,unit,hint,prompt.replace('…',unit)+'.',options(['phút','giờ','ngày','tháng']));}
 ];
-const banks=[arithmetic,geometry,stories,measures];
+
+const stationSize=10;
+const passScore=8;
+const stationBanks=buildStationBanks();
+const previousRounds=stations.map(()=>[]);
+
+function buildStationBanks(){
+  const sources=[
+    [arithmetic,[9,9,9,9,8,8,8,8,8,8,8,8]],
+    [geometry,[11,11,11,11,11,11,11,23]],
+    [stories,[17,17,17,17,16,16]],
+    [measures,[1,1,1,12,12,12,13,6,12,12,14,4]]
+  ];
+  let seed=240107;
+  const originalRandom=random;
+  random=()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  };
+  try {
+    return sources.map(([factories,counts],station)=>{
+      const bank=[],seen=new Set();
+      factories.forEach((make,index)=>{
+        let remaining=counts[index];
+        for(let tries=0;remaining>0&&tries<2000;tries++){
+          const question=make();
+          const key=JSON.stringify([question.prompt,question.art,question.figures&&[...question.figures].sort()]);
+          if(seen.has(key)) continue;
+          seen.add(key);
+          bank.push(Object.assign(question,{station}));
+          remaining--;
+        }
+        if(remaining>0) throw new Error('Question bank is incomplete.');
+      });
+      return bank;
+    });
+  } finally {
+    random=originalRandom;
+  }
+}
+
 
 function pen(canvas, width, height) {
   const scale = 2;
@@ -287,7 +328,7 @@ function home(){
   app.innerHTML=`<section class="hero">
     <div class="hero-copy"><p class="eyebrow">Lớp 2 · Học kỳ 1</p>
     <h1 tabindex="-1">Chuyến tàu<br>Toán học</h1>
-    <p>Qua bốn ga, giải các thử thách và đóng dấu vào vé tàu.</p>
+    <p>Mỗi ga có 100 câu. Mỗi lượt bé làm ${stationSize} câu và cần ${passScore} điểm để nhận dấu.</p>
     ${btn('Ôn thi tổng hợp','exam',true)}${tvMode?'<p class="tv-instructions">Dùng phím mũi tên để di chuyển và OK để chọn.</p>':''}</div>
     <canvas role="img" aria-label="Đoàn tàu màu xanh chạy qua đồi"></canvas></section>
     <h2 class="section">Chọn ga để luyện</h2><div class="stations">
@@ -296,24 +337,18 @@ function home(){
     ${record.stamps.includes(i)?'<small class="stamp">✓ Đã có dấu</small>':''}</button>`).join('')}</div>`;
   heroArt(app.querySelector('canvas'));
 }
-const routes=[
-  [0,3,8,6,11,1,2,4,7,9,5,10],
-  [0,1,7,3,6,2,4,5],
-  [0,2,4,1,3,5],
-  [0,6,7,8,10,1,2,3,4,5,9,11]
-];
-function begin(mode, station=null, retry=null, origin=null){
-  let questions=retry;
-  if(!questions && mode==='exam'){
-    questions=[].concat(...banks.map((bank,i)=>shuffle(bank).slice(0,3).map(make=>Object.assign(make(),{station:i}))));
+function begin(mode,station=null,retry=null){
+  let questions;
+  if(mode==='practice'){
+    const previous=previousRounds[station];
+    questions=shuffle(stationBanks[station].filter(item=>!previous.includes(item))).slice(0,stationSize);
+    previousRounds[station]=questions;
+  } else if(mode==='exam'){
+    questions=shuffle([].concat(...stationBanks.map(bank=>shuffle(bank).slice(0,3))));
+  } else {
+    questions=shuffle(retry);
   }
-  if(!questions){
-    const route=routes[station],start=record.offsets[station]%route.length;
-    questions=Array.from({length:5},(_,i)=>({...banks[station][route[(start+i)%route.length]](),station}));
-    record.offsets[station]=(start+5)%route.length;
-    save();
-  }
-  game={mode,station,origin:origin||{mode,station},questions,index:0,states:questions.map(()=>({value:null,attempts:0,settled:false,correct:false,hint:false}))};
+  game={mode,station,questions,index:0,states:questions.map(()=>({value:null}))};
   render();
   if(tvMode) focusRemote(true); else focusHeading();
 }
@@ -334,8 +369,8 @@ function matches(question,value){
   }
   return typeof question.answer==='number'?Number(value)===question.answer:value===question.answer;
 }
-function field(label,value,key,disabled){
-  return `<label class="field">${label}<input type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-entry="${key}" ${tvMode?'readonly':''} value="${esc(value==null?'':value)}" ${disabled?'disabled':''}></label>`;
+function field(label,value,key){
+  return `<label class="field">${label}<input type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-entry="${key}" ${tvMode?'readonly':''} value="${esc(value==null?'':value)}" ></label>`;
 }
 function selectList(items,key,value){
   return `<div class="choices">${items.map((item,i)=>chooseButton(esc(item),key,i,item===value)).join('')}</div>`;
@@ -359,10 +394,10 @@ function answerControls(question,state){
     return `<div class="choices">${presses.join('')}</div>`;
   }
   if(question.story) return `<div class="step"><b>Chọn phép tính</b>${selectList(question.story[0],'equation',(value && value[0]))}</div>
-    <div class="step">${field('Điền kết quả',(value && value[1]),1,state.settled)}</div>
+    <div class="step">${field('Điền kết quả',(value && value[1]),1)}</div>
     <div class="step"><b>Chọn câu trả lời</b>${selectList(question.story[1],'sentence',(value && value[2]))}</div>`;
-  if(question.fields) return question.fields.map((label,i)=>field(label,(value && value[i]),i,state.settled)).join('');
-  if(needsNumber(question)) return field(question.unit?`Đáp án (${question.unit})`:'Đáp án',value,'single',state.settled);
+  if(question.fields) return question.fields.map((label,i)=>field(label,(value && value[i]),i)).join('');
+  if(needsNumber(question)) return field(question.unit?`Đáp án (${question.unit})`:'Đáp án',value,'single');
   return '';
 }
 function specialItems(question){
@@ -385,31 +420,26 @@ function render(){
   const exam=game.mode==='exam';
   const last=game.index===game.questions.length-1;
   const hasSpeech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  const title=exam?'Ôn thi tổng hợp':game.mode==='retry'?'Luyện lại câu cần ôn':`Ga ${stations[game.station][0]}`;
+  const title=exam?'Ôn thi tổng hợp':game.mode==='retry'?'Làm lại câu cần ôn':`Ga ${stations[game.station][0]}`;
   const answered=game.states.filter((entry,i)=>full(game.questions[i],entry.value)).length;
   app.innerHTML=`<div class="play"><div class="row">
-    <div><p class="eyebrow">${exam?'Ôn học kỳ 1 · Lớp 2':'Luyện tập · Lớp 2'}</p><h1 tabindex="-1">${title}</h1></div>${btn('Về bản đồ','home')}
-    </div><p class="muted">Câu ${game.index+1}/${game.questions.length}${exam?` · Đã điền <span id="answered">${answered}</span>/${game.questions.length}`:''}</p>
-    <progress value="${game.index+1}" max="${game.questions.length}" aria-label="Vị trí trong lượt chơi"></progress>
-    ${exam?`<nav class="choices" aria-label="Nhảy đến câu hỏi">${game.questions.map((item,i)=>`<button type="button" class="dot${full(item,game.states[i].value)?' done':''}" aria-current="${i===game.index}" aria-label="Câu ${i+1}" data-action="jump" data-index="${i}">${i+1}</button>`).join('')}</nav>`:''}
+    <div><p class="eyebrow">Lớp 2 · Học kỳ 1</p><h1 tabindex="-1">${title}</h1></div>${btn('Về bản đồ','home')}
+    </div><p class="muted">Câu ${game.index+1}/${game.questions.length} · Đã làm <span id="answered">${answered}</span>/${game.questions.length}</p>
+    <progress value="${game.index+1}" max="${game.questions.length}" aria-label="Vị trí trong bài"></progress>
+    <nav class="choices" aria-label="Chọn câu hỏi">${game.questions.map((item,i)=>`<button type="button" class="dot${full(item,game.states[i].value)?' done':''}" aria-current="${i===game.index}" aria-label="Câu ${i+1}" data-action="jump" data-index="${i}">${i+1}</button>`).join('')}</nav>
     <section class="card"><div class="row"><span class="topic">${question.topic}</span>${hasSpeech?btn('🔊 Nghe đề','listen'):''}</div>
     <h2 class="prompt" id="question" tabindex="-1">${esc(question.prompt)}</h2>
     ${question.art?`<canvas id="art" class="figure" role="img" aria-label="${esc(artLabel(question))}"></canvas>`:''}
     ${question.calendar?calendarDisplay(question.calendar):''}
     <form id="answer-form" aria-labelledby="question">
-    <fieldset ${state.settled?'disabled':''} style="border:0;padding:0;margin:0;min-width:0">
     ${answerControls(question,state)}
-    </fieldset>
     ${keypad(question,state)}
-    <div id="feedback" class="feedback${state.correct?' ok':''}" role="status">${state.settled?`${state.correct?'Đúng rồi! ':''}${esc(question.solution)}`:state.hint?esc(question.hint):''}</div>
-    ${exam?`<div class="actions">${btn('Câu trước','prev',false,game.index===0?'disabled':'')}${btn('Câu sau','next',true,last?'disabled':'')}${btn('Nộp bài','submit-exam',last)}</div>`
-    :state.settled?`<div class="actions">${btn(last?'Xem kết quả':'Câu tiếp theo','next',true)}</div>`
-    :`<div class="actions"><button class="btn primary" type="submit">Kiểm tra</button>${btn('Gợi ý','hint')}${state.attempts>=2?btn('Xem lời giải','reveal'):''}</div>`}
+    <div id="feedback" class="feedback" role="status"></div>
+    <div class="actions">${btn('Câu trước','prev',false,game.index===0?'disabled':'')}
+    ${last?'':btn('Câu sau','next',true)}
+    ${last||exam?btn('Nộp bài','submit',last):''}</div>
     </form></section></div>`;
-  if(question.art){
-    const shown=state.settled&&!state.correct&&question.ruler?[0,question.answer]:state.settled&&!state.correct&&question.clock?question.answer:state.value;
-    renderArt(app.querySelector('#art'),question.art,shown,state.settled);
-  }
+  if(question.art) renderArt(app.querySelector('#art'),question.art,state.value);
   for(const canvas of app.querySelectorAll('[data-shape]')) drawShape(canvas,question.figures[Number(canvas.dataset.shape)],question.variant);
 }
 function refreshSelection(focus){
@@ -425,11 +455,10 @@ function refreshSelection(focus){
     button.setAttribute('aria-pressed',Boolean(selected));
   }
   if(question.art) renderArt(app.querySelector('#art'),question.art,state.value);
-  refreshExam();
+  refreshProgress();
   if(focus) focus.focus();
 }
-function refreshExam(){
-  if(game.mode!=='exam') return;
+function refreshProgress(){
   const answers=game.states.map((state,i)=>full(game.questions[i],state.value));
   app.querySelector('#answered').textContent=answers.filter(Boolean).length;
   app.querySelectorAll('.dot').forEach((dot,i)=>dot.classList.toggle('done',answers[i]));
@@ -462,50 +491,61 @@ function showFeedback(message, notice=false){
   if(notice) feedback.dataset.notice='true';
   else delete feedback.dataset.notice;
 }
-function mark(reveal=false){
-  const [question,state]=current();
-  if(state.settled) return;
-  if(!reveal && !full(question,state.value)){showFeedback('Con hãy điền hoặc chọn đủ đáp án trước nhé.',true);return;}
-  const correct=!reveal&&matches(question,state.value);
-  if(correct||reveal){
-    state.settled=true;state.correct=correct;
-    render();
-    app.querySelector('[data-action=next]').focus();
+function results(){
+  if(game.summary) return;
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  const {mode,station,questions,states}=game;
+  const practice=mode==='practice', exam=mode==='exam';
+  const correct=states.map((state,i)=>matches(questions[i],state.value));
+  const count=correct.filter(Boolean).length;
+  const passed=practice&&count>=passScore;
+  if(passed&&!record.stamps.includes(station)){record.stamps.push(station);save();}
+  updateTicket();
+  game.retry=questions.filter((_,i)=>!correct[i]);
+  game.summary=true;
+  const title=practice?`Kết quả ga ${stations[station][0]}`:exam?'Kết quả ôn thi':'Kết quả làm lại';
+  app.innerHTML=`<div class="play"><section class="card">
+    <h1 tabindex="-1">${title}</h1>
+    <p class="score">${practice?`${count}/${stationSize} điểm`:`Đúng ${count}/${questions.length} câu`}</p>
+    ${practice?(passed?'<p class="stamp">✓ Hoàn thành nhiệm vụ. Ga này đã có dấu trên vé.</p>':`<p>Chưa hoàn thành nhiệm vụ. Con cần ít nhất ${passScore}/${stationSize} điểm. Hãy chơi lại ga này nhé.</p>`):''}
+    <div class="actions">${!practice&&game.retry.length?btn('Làm lại các câu sai','retry',true):''}
+    ${btn(practice?'Chơi lại ga này':'Ôn thi lượt mới','again',practice&&!passed||!practice&&!game.retry.length)}
+    ${btn('Về bản đồ','home',passed)}</div>
+    <h2 class="section">Đáp án và lời giải</h2>
+    <ol class="review">${questions.map((item,i)=>`<li>
+      <strong>${esc(item.prompt)}</strong>
+      <p class="${correct[i]?'stamp':'incorrect'}">${correct[i]?'Đúng':full(item,states[i].value)?'Chưa đúng':'Chưa trả lời đủ'}</p>
+      <p>${esc(item.solution)}</p>
+      ${item.art||item.figures?`<canvas class="figure" data-review-art="${i}" role="img" aria-label="${esc(item.solution)}"></canvas>`:''}
+    </li>`).join('')}</ol></section></div>`;
+  for(const canvas of app.querySelectorAll('[data-review-art]')){
+    const item=questions[Number(canvas.dataset.reviewArt)];
+    if(item.figures){drawShape(canvas,item.answer,item.variant);continue;}
+    const value=item.ruler?[0,item.answer]:item.clock?item.answer:null;
+    renderArt(canvas,item.art,value,true);
+  }
+  if(tvMode) focusRemote(true); else focusHeading();
+}
+function submitRound(){
+  if(game.summary) return;
+  const firstEmpty=game.states.findIndex((state,i)=>!full(game.questions[i],state.value));
+  if(firstEmpty!==-1 && (game.mode==='practice'||!game.confirmSubmit)){
+    const empty=game.states.filter((state,i)=>!full(game.questions[i],state.value)).length;
+    if(game.mode==='practice'){
+      move(firstEmpty);
+      showFeedback(`Con còn ${empty} câu chưa làm xong. Hãy trả lời đủ rồi nộp bài nhé.`,true);
+    } else {
+      game.confirmSubmit=true;
+      showFeedback(`Còn ${empty} câu chưa trả lời đầy đủ. Chọn Nộp bài lần nữa để nộp.`,true);
+    }
     return;
   }
-  state.attempts++;state.hint=true;
-  showFeedback(`Con thử lại nhé. ${question.hint}`);
-  if(state.attempts===2){
-    const answerForm=app.querySelector('#answer-form');
-    answerForm.querySelector('.actions').insertAdjacentHTML('beforeend',btn('Xem lời giải','reveal'));
-  }
-}
-function results(){
-  const {mode,station,questions,states}=game, exam=mode==='exam';
-  const correct=states.map((state,i)=>exam?matches(questions[i],state.value):state.correct);
-  const count=correct.filter(Boolean).length;
-  const wrong=questions.filter((_,i)=>!correct[i]);
-  if(station!==null && count>=4 && !record.stamps.includes(station)){record.stamps.push(station);save();}
-  updateTicket();
-  game.retry=wrong;
-  game.summary=true;
-  const stamped=station!==null && record.stamps.includes(station);
-  app.innerHTML=`<div class="play"><section class="card">
-    <p class="eyebrow">🚂 Tàu đã tới ga</p><h1 tabindex="-1">${exam?'Kết quả ôn thi':'Kết quả luyện tập'}</h1>
-    <p class="score">Đúng ${count}/${questions.length} câu</p>
-    ${stamped?'<p class="stamp">✓ Vé tàu đã có dấu của ga này.</p>':station!==null?'<p>Trả lời đúng ít nhất 4 câu trong một lượt để nhận dấu của ga.</p>':''}
-    ${wrong.length?`<h2 class="section">Các câu cần ôn lại</h2><ol class="review">
-      ${questions.map((item,i)=>correct[i]?'':`<li value="${i+1}"><strong>${esc(item.prompt)}</strong><br>${esc(item.solution)}</li>`).join('')}</ol>`:'<p>Con đã hoàn thành tất cả các câu.</p>'}
-    <div class="actions">${wrong.length?btn('Làm lại các câu này','retry',true):''}
-    ${btn('Chơi lượt mới','again',!wrong.length)}${btn('Về bản đồ','home')}</div>
-    </section></div>`;
-  if(tvMode) focusRemote(true); else focusHeading();
+  results();
 }
 function move(index){
   if(window.speechSynthesis) window.speechSynthesis.cancel();
-  if(index>=game.questions.length){results();return;}
   game.confirmSubmit=false;
-  game.index=Math.max(0,index);
+  game.index=Math.min(game.questions.length-1,Math.max(0,index));
   render();
   if(tvMode) focusRemote(true); else app.querySelector('#question').focus();
 }
@@ -530,23 +570,13 @@ app.addEventListener('click',event=>{
     case 'listen':speak();break;
     case 'select':selectAnswer(button);break;
     case 'digit':keyDigit(button.dataset.index);break;
-    case 'hint': {const [question,state]=current();state.hint=true;showFeedback(question.hint);break;}
-    case 'reveal':mark(true);break;
     case 'prev':move(game.index-1);break;
     case 'next':move(game.index+1);break;
     case 'jump':move(Number(button.dataset.index));break;
-    case 'submit-exam': {
-      const empty=game.states.filter((state,i)=>!full(game.questions[i],state.value)).length;
-      if(empty && !game.confirmSubmit){
-        game.confirmSubmit=true;
-        showFeedback(`Còn ${empty} câu chưa trả lời đầy đủ. Chọn Nộp bài lần nữa để nộp.`,true);
-        break;
-      }
-      results();break;
-    }
-    case 'retry':begin('retry',null,game.retry,game.origin);break;
+    case 'submit':submitRound();break;
+    case 'retry':begin('retry',null,game.retry);break;
     case 'again':
-      begin(game.origin.mode,game.origin.station);
+      if(game.mode==='practice') begin('practice',game.station); else begin('exam');
       break;
   }
 });
@@ -559,20 +589,18 @@ app.addEventListener('input',event=>{
   if(key==='single') state.value=input.value;
   else (state.value||(state.value=[]))[Number(key)]=input.value;
   if(app.querySelector('#feedback').dataset.notice) showFeedback('');
-  refreshExam();
+  refreshProgress();
 });
 app.addEventListener('submit',event=>{
   event.preventDefault();
-  if(game.mode==='exam'){
-    const [question,state]=current();
-    if(!full(question,state.value)) {
-      showFeedback('Con hãy điền hoặc chọn đủ đáp án trước nhé.',true);
-    } else if(game.index+1<game.questions.length){
-      move(game.index+1);
-    } else {
-      app.querySelector('[data-action=submit-exam]').focus();
-    }
-  } else mark();
+  const [question,state]=current();
+  if(!full(question,state.value)){
+    showFeedback('Con hãy điền hoặc chọn đủ đáp án trước nhé.',true);
+  } else if(game.index+1<game.questions.length){
+    move(game.index+1);
+  } else {
+    submitRound();
+  }
 });
 document.querySelector('#home').addEventListener('click',()=>{home();focusHeading();});
 
@@ -595,7 +623,7 @@ tvButton.addEventListener('click',()=>{
   else if(!game) home();
 });
 function keypad(question,state){
-  if(!tvMode||state.settled||!(question.fields||question.story||needsNumber(question))) return '';
+  if(!tvMode||!(question.fields||question.story||needsNumber(question))) return '';
   const selected=state.activeEntry||(question.story?'1':question.fields?'0':'single');
   return `<div class="keypad" role="group" aria-label="Bàn phím số">${Array.from({length:10},(_,i)=>
     `<button class="choice" type="button" data-action="digit" data-index="${i}">${i}</button>`).join('')}
@@ -612,7 +640,6 @@ function selectEntry(input){
 function keyDigit(key){
   if(!tvMode||!game||game.summary) return false;
   const [question,state]=current();
-  if(state.settled) return false;
   const entry=state.activeEntry||(question.story?'1':question.fields?'0':'single');
   const input=app.querySelector(`[data-entry="${entry}"]`);
   if(!input) return false;
@@ -645,7 +672,7 @@ function spatialTarget(origin,candidates,direction){
   return winner;
 }
 function focusRemote(afterScreen=false){
-  const target=app.querySelector(afterScreen?'[data-entry], [data-action="select"], [data-action="retry"], [data-action="again"]':'[data-action="exam"]');
+  const target=game&&game.summary ? app.querySelector('.actions .primary') : app.querySelector(afterScreen?'[data-entry], [data-action="select"]':'[data-action="exam"]');
   if(target) target.focus();
 }
 const remoteCodes={13:'Enter',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',461:'RemoteBack',10009:'RemoteBack'};
