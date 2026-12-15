@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chuyến tàu Toán học · Lớp 2 · Học kỳ 1</title>
+<title>Phiêu lưu đại dương · Toán lớp 2</title>
 <style>
 :root{--ink:#192b45;--blue:#1949bd;--line:#dae5f3;--muted:#52657c}
 *{box-sizing:border-box}body{margin:0;background:#f2f7fc;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
@@ -59,20 +59,46 @@ progress{width:100%;height:12px;accent-color:var(--blue);display:block;margin:10
 @media(min-width:900px){.tv-mode{font-size:clamp(18px,1.32vw,28px)}.tv-mode main,.tv-mode header>div{width:min(1280px,calc(100% - 72px))}.tv-mode .play{max-width:980px}.tv-mode .station{min-height:172px}.tv-mode .station small,.tv-mode .muted{font-size:1rem}.tv-mode .btn,.tv-mode .choice{min-height:49px}}
 
 body{background:#e2f6fb}header{background:#f8fdff}.hero{background:#c5eff4}.station{border-color:#a8dce5}.station-icon{font-size:1.65rem}.family-wish,.section{color:#075a75}.ticket{background:#d9f6ee;color:#075a75}.station:disabled{opacity:.62}
+.ocean-map{margin-top:28px;padding:clamp(18px,4vw,42px);border-radius:28px;color:#fff;background:linear-gradient(180deg,#071b32de,#07304ad9),#0a354d url('./ocean-map.jpg') center/cover no-repeat;box-shadow:0 14px 28px #04375432}
+.ocean-map h1{color:#fff}.map-intro{max-width:54ch;color:#e1faff}.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:26px 0 0;padding:0;list-style:none}
+.route::before{content:"";position:absolute;inset:13px 11% auto;border-top:3px dashed #8fe8e9}.route li{position:relative;min-width:0}
+.map-pin{position:relative;display:grid;place-items:center;margin:0 auto 12px;width:32px;height:32px;border:2px solid #c7faff;border-radius:50%;background:#0b4967;font-weight:800}.route .cleared .map-pin{background:#fae39a;color:#372700}
+.route .station{width:100%;height:calc(100% - 44px);padding:0;gap:0;align-items:stretch;border:2px solid #82dde3;background:#f2ffff}.route .station:disabled{opacity:1;border-color:#9cafbd;background:#e6edf2}.route .station:disabled img{filter:grayscale(.65) brightness(.68)}
+.route img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:17px 17px 0 0;display:block}.station-copy{display:grid;gap:5px;padding:12px}.route .station small{line-height:1.3}.station-status{font-weight:800;color:#10607a}.cleared .station-status{color:#126341}
+.map-gifts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.journey-banner{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:10px 14px;border-radius:16px;background:#0b425b;color:#fff}.journey-banner img{width:62px;height:62px;object-fit:cover;border-radius:10px}
+.medal-result,.gift-panel{display:flex;align-items:center;gap:16px;border:1px solid #b9dcdf;border-radius:18px;background:#f2fcff;padding:16px;margin:14px 0}
+.medal{flex:none;display:grid;place-items:center;width:76px;height:76px;border:5px double #ffffffbd;border-radius:50%;color:#182948;background:var(--medal-color);font-size:2rem;box-shadow:0 4px 8px #1236523b}.crab{display:inline-block;font-size:1.9rem;animation:crab-snap .65s ease-in-out 3 alternate}
+@keyframes crab-snap{from{transform:translateX(0) rotate(-8deg)}to{transform:translateX(10px) rotate(7deg)}}
+.gift-panel img{width:min(32%,210px);border-radius:12px}.gift-panel p,.medal-result p{margin-top:4px}
+@media(max-width:760px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before{display:none}}
+@media(max-width:420px){.route{gap:12px}.station-copy{padding:8px}.medal{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.crab{animation:none}}
+.ocean-map{background-image:linear-gradient(180deg,#071b32cb,#07304a71),url('./ocean-map.jpg')}
+.medal{position:relative}.medal .crab{position:absolute;left:-19px;bottom:-13px}
 </style></head>
 <body>
-<header><div><button class="brand" id="home"><b aria-hidden="true">🚂</b>Chuyến tàu Toán học</button><div class="header-controls"><button type="button" class="tv-switch" id="tv-mode" aria-pressed="false">Chế độ TV</button><span class="ticket" id="ticket"></span></div></div></header>
+<header><div><button class="brand" id="home"><b aria-hidden="true">🐬</b>Phiêu lưu đại dương</button><div class="header-controls"><button type="button" class="tv-switch" id="tv-mode" aria-pressed="false">Chế độ TV</button><span class="ticket" id="ticket"></span></div></div></header>
 <main id="app"></main>
 <script>
 'use strict';
 const app = document.querySelector('#app');
 const ticket = document.querySelector('#ticket');
 const stations = [
-  ['Rạn san hô','🐠','#d9f5ff','Bài kiểm tra đầu tiên dưới biển.'],
-  ['Vườn hải quỳ','🪸','#ffe4ed','Tiếp tục tìm kho báu.'],
-  ['Hang ngọc trai','🐙','#e9e4ff','Thử sức với đề tiếp theo.'],
-  ['Kho báu đại dương','🐬','#d9f8ee','Hoàn thành hành trình của Sóc.']
+  ['Rạn san hô','Vỏ ốc vàng','Lặn qua những rặng san hô hồng.', 'Bố mẹ tặng Sóc chiếc vỏ ốc vàng cho lần lặn đầu tiên!'],
+  ['Vườn hải quỳ','Cá ngựa xanh','Tìm bạn cá ngựa giữa vườn hải quỳ.', 'Bạn cá ngựa xanh sẽ đồng hành cùng Sóc ở chặng tiếp theo.'],
+  ['Hang ngọc trai','Viên ngọc phát sáng','Theo ánh sáng vào hang ngọc trai.', 'Sóc đã tìm thấy viên ngọc phát sáng. Bố mẹ rất vui vì con đã kiên trì!'],
+  ['Kho báu đại dương','Rương kho báu','Khám phá con tàu đắm và mở rương.', 'Sóc đã hoàn thành cả bốn chặng. Bố mẹ tự hào về con!']
 ];
+const medals=[
+  [10,'Vàng','🏆','#ffe075','Trọn 10 điểm! Sóc đã chinh phục đề này.'],
+  [8,'Ngọc trai','🦪','#ece1ff','Giỏi lắm! Sóc đã đủ điểm mở quà.'],
+  [6,'San hô','🪸','#ffab9f','Sắp tới rồi! Xem lại lời giải để tiến tới huy chương Ngọc trai.'],
+  [4,'Đá','🪨','#c2d1dc','Còn vài câu bị vấp. Sóc xem lại bài rồi thử thêm một lượt nhé.'],
+  [0,'Cát','🏖️','#f6d69e','Cua kẹp huy chương Cát mất rồi! “Lượt này còn sai nhiều quá, Sóc ơi. Xem lại lời giải rồi thử lại nhé!”']
+];
+function medalFor(score){return medals.find(([threshold])=>score>=threshold);}
+function journeyImage(index){return './ocean-journey-'+(index+1)+'.jpg';}
 let record = {stamps:[]};
 try { const data = JSON.parse(localStorage.getItem('ocean-math-missions-v1')); if (data && Array.isArray(data.stamps)) record = data; } catch (error) {}
 function save(){try {localStorage.setItem('ocean-math-missions-v1',JSON.stringify(record));} catch (error) {}}
@@ -396,6 +422,22 @@ const chooseButton = (label,key,index,pressed) =>
   `<button type="button" class="choice" data-action="select" data-key="${key}" data-index="${index}" aria-pressed="${pressed}">${label}</button>`;
 function updateTicket(){ticket.textContent=`🎁 ${record.stamps.length}/4 món quà`;}
 function focusHeading(){const heading=app.querySelector('h1,h2');if(heading) heading.focus();}
+function showMap(){
+  const target=app.querySelector('.route .station:not([disabled]):not([data-cleared])')||app.querySelector('.route .station:not([disabled])');
+  if(target) target.focus();
+}
+function openGift(index){
+  if(!record.stamps.includes(index)||!stations[index]) return;
+  const [name,gift,,message]=stations[index];
+  game=null;
+  app.innerHTML=`<div class="play"><section class="card">
+    <h1 tabindex="-1">Quà từ bố mẹ</h1>
+    <div class="gift-panel"><img src="${journeyImage(index)}" alt=""><div><h2>${gift}</h2><p>${message}</p></div></div>
+    <div class="actions">${index+1<stations.length?btn('Khám phá '+stations[index+1][0],'station',true,`data-index="${index+1}"`):''}
+    ${btn('Về bản đồ','map',index+1===stations.length)}</div>
+    <p class="muted">${name}</p></section></div>`;
+  if(tvMode) app.querySelector('.primary').focus(); else focusHeading();
+}
 function home(){
   game=null;
   if(window.speechSynthesis) window.speechSynthesis.cancel();
@@ -406,16 +448,25 @@ function home(){
     <p class="game-intro">Cùng Sóc khám phá đại dương và nhận quà từ bố mẹ nhé.</p>
     ${btn('Bắt đầu chơi','start-game',true)}${tvMode?'<p class="tv-instructions">Dùng phím mũi tên để di chuyển và OK để chọn.</p>':''}</div>
     <img src="./soc-va-gia-dinh.jpg" alt="Bố mẹ vui mừng cổ vũ Sóc bên bài ôn tập Toán"></section>
-    <section id="game-start" aria-label="Chuyến tàu Toán học">
-    <h1 class="section">Phiêu lưu dưới đáy đại dương</h1>
-    <p class="muted">Mỗi đề gồm 7 câu trắc nghiệm và 4 bài tự luận. Đạt ${passScore}/10 điểm để nhận quà và mở bài tiếp theo.</p>
-    <h2 class="section">Chọn bài kiểm tra</h2><div class="stations">
-    ${stations.map(([name,icon,tint,description],i)=>`<button type="button" class="station" style="--tint:${tint}" data-action="station" data-index="${i}" ${i>0&&!record.stamps.includes(i-1)?'disabled':''}>
-    <span class="station-icon" aria-hidden="true">${icon}</span><strong>${name}</strong><small>${description}</small>
-    ${record.stamps.includes(i)?'<small class="stamp">🎁 Đã nhận quà</small>':i>0&&!record.stamps.includes(i-1)?'<small>🔒 Hoàn thành bài trước để mở</small>':'<small>🔓 Sẵn sàng khám phá</small>'}</button>`).join('')}</div>`;
+    <section id="game-start" class="ocean-map" aria-labelledby="map-title">
+    <h1 id="map-title" tabindex="-1">Phiêu lưu dưới đáy đại dương</h1>
+    <p class="map-intro">Đạt ${passScore}/10 điểm để mở quà và đi tiếp. Mỗi chặng có một đề Toán.</p>
+    <ol class="route">
+    ${stations.map(([name],i)=>{
+      const cleared=record.stamps.includes(i);
+      const locked=i>0&&!record.stamps.includes(i-1);
+      const best=record.bestScores && record.bestScores[i];
+      return `<li class="${cleared?'cleared':''}"><span class="map-pin" aria-hidden="true">${cleared?'✓':i+1}</span>
+      <button type="button" class="station" data-action="station" data-index="${i}" ${cleared?'data-cleared':''} ${locked?'disabled':''}>
+      <img src="${journeyImage(i)}" alt=""><span class="station-copy"><strong>${name}</strong>
+      <small class="station-status">${locked?'🔒 Vượt chặng trước để mở':cleared?'✓ Đã vượt chặng':'Bắt đầu khám phá'}</small>
+      ${Number.isFinite(best)?`<small>${medalFor(best)[2]} Huy chương ${medalFor(best)[1]}</small>`:''}</span></button></li>`;
+    }).join('')}</ol>
+    <div class="map-gifts">${stations.map(([,gift],i)=>record.stamps.includes(i)?btn('🎁 '+gift,'gift',false,`data-index="${i}"`):'').join('')}</div></section>`;
 
 }
 function begin(mode,station=null,retry=null){
+  if(mode==='practice'&&(!stations[station]||(station>0&&!record.stamps.includes(station-1)))) return;
   let questions;
   if(mode==='practice'){
     const previous=previousRounds[station];
@@ -516,7 +567,9 @@ function render(){
   const hasSpeech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const title=exam?'Ôn thi tổng hợp':game.mode==='retry'?'Làm lại câu cần ôn':`Bài kiểm tra · ${stations[game.station][0]}`;
   const answered=game.states.filter((entry,i)=>full(game.questions[i],entry.value)).length;
-  app.innerHTML=`<div class="play"><div class="row">
+  app.innerHTML=`<div class="play">
+    ${game.mode==='practice'?`<div class="journey-banner"><img src="${journeyImage(game.station)}" alt=""><strong>${stations[game.station][2]}</strong></div>`:''}
+    <div class="row">
     <div><p class="eyebrow">Lớp 2 · Học kỳ 1</p><h1 tabindex="-1">${title}</h1></div>${btn('Về bản đồ','home')}
     </div><p class="muted">Câu ${game.index+1}/${game.questions.length} · Đã làm <span id="answered">${answered}</span>/${game.questions.length}</p>
     <progress value="${game.index+1}" max="${game.questions.length}" aria-label="Vị trí trong bài"></progress>
@@ -594,7 +647,13 @@ function results(){
   const count=correct.filter(Boolean).length;
   const score=practice?correct.reduce((sum,right,i)=>sum+(right?weights[i]:0),0):count;
   const passed=practice&&score>=passScore;
-  if(passed&&!record.stamps.includes(station)){record.stamps.push(station);save();}
+  if(practice){
+    const bestScores=record.bestScores||(record.bestScores={});
+    bestScores[station]=Math.max(bestScores[station]||0,score);
+    if(passed&&!record.stamps.includes(station)) record.stamps.push(station);
+    save();
+  }
+  const [threshold,medal,icon,color,message]=practice?medalFor(score):[];
   updateTicket();
   game.retry=questions.filter((_,i)=>!correct[i]);
   game.summary=true;
@@ -602,10 +661,13 @@ function results(){
   app.innerHTML=`<div class="play"><section class="card">
     <h1 tabindex="-1">${title}</h1>
     <p class="score">${practice?`${score}/10 điểm`:`Đúng ${count}/${questions.length} câu`}</p>
-    ${practice?(passed?'<p class="stamp">🎁 Sóc đã mở được một món quà yêu thương từ bố mẹ! Giỏi lắm con!</p>':`<p>Chưa hoàn thành nhiệm vụ. Con cần ít nhất ${passScore}/10 điểm. Hãy chơi lại bài này nhé.</p>`):''}
+    ${practice?`<div class="medal-result"><span class="medal" style="--medal-color:${color}" aria-hidden="true">${icon}${threshold===0?'<span class="crab">🦀</span>':''}</span>
+    <div><h2>Huy chương ${medal}</h2>
+    <p>${message}</p>${passed?'':`<p>Đạt ${passScore}/10 điểm để mở quà của chặng này.</p>`}</div></div>`:''}
     <div class="actions">${!practice&&game.retry.length?btn('Làm lại các câu sai','retry',true):''}
     ${btn(practice?'Làm lại bài này':'Ôn thi lượt mới','again',practice&&!passed||!practice&&!game.retry.length)}
-    ${btn('Về bản đồ','home',passed)}</div>
+    ${passed?btn('🎁 Mở quà của bố mẹ','gift',true,`data-index="${station}"`):''}
+    ${btn('Về bản đồ','map')}</div>
     <h2 class="section">Đáp án và lời giải</h2>
     <ol class="review">${questions.map((item,i)=>`<li>
       <strong>${esc(item.prompt)}</strong>
@@ -660,7 +722,9 @@ app.addEventListener('click',event=>{
   if(!button) return;
   switch(button.dataset.action){
     case 'home':home();focusHeading();break;
-    case 'start-game':document.querySelector('#game-start').scrollIntoView({behavior:'smooth'});break;
+    case 'map':home();showMap();break;
+    case 'start-game':showMap();break;
+    case 'gift':openGift(Number(button.dataset.index));break;
     case 'exam':begin('exam');break;
     case 'station':begin('practice',Number(button.dataset.index));break;
     case 'listen':speak();break;
@@ -768,7 +832,7 @@ function spatialTarget(origin,candidates,direction){
   return winner;
 }
 function focusRemote(afterScreen=false){
-  const target=game&&game.summary ? app.querySelector('.actions .primary') : app.querySelector(afterScreen?'[data-entry], [data-action="select"]':'[data-action="exam"]');
+  const target=game&&game.summary ? app.querySelector('.actions .primary') : app.querySelector(afterScreen?'[data-entry], [data-action="select"]':'[data-action="start-game"]');
   if(target) target.focus();
 }
 const remoteCodes={13:'Enter',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',461:'RemoteBack',10009:'RemoteBack'};
@@ -794,8 +858,8 @@ document.addEventListener('keydown',event=>{
   if(tvMode&&['Backspace','Delete'].includes(key)&&keyDigit('delete')){
     event.preventDefault();return;
   }
-  if(tvMode&&['Escape','RemoteBack','GoBack','BrowserBack','Back'].includes(key)&&game){
-    event.preventDefault();home();focusRemote();return;
+  if(tvMode&&['Escape','RemoteBack','GoBack','BrowserBack','Back'].includes(key)&&(game||app.querySelector('.gift-panel'))){
+    event.preventDefault();home();showMap();return;
   }
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) return;
   if(!tvMode&&active.matches('input, textarea, select, [contenteditable=true]')) return;
