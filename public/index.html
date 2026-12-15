@@ -50,6 +50,7 @@ progress{width:100%;height:12px;accent-color:var(--blue);display:block;margin:10
 .keypad .choice{font-size:1.05rem;padding:6px}.keypad .entry-help{align-self:center;grid-column:span 1;font-size:.76rem;color:#30446a}
 .tv-mode :focus{outline:4px solid #12389b;outline-offset:3px;box-shadow:0 0 0 7px #ffd866;position:relative;z-index:2}
 .tv-mode input.target-entry{background:#edf3ff;border-color:#1949bd}
+.tv-mode,.tv-mode *{cursor:none!important}
 .tv-mode h1:focus,.tv-mode h2:focus{outline:none;box-shadow:none}
 .tv-mode .card{padding:18px 24px}.tv-mode .field{margin:5px 0}.tv-mode .field input{padding:6px 10px}
 .tv-mode .step{margin:5px 0;padding:6px 10px}
@@ -765,7 +766,11 @@ app.addEventListener('submit',event=>{
 document.querySelector('#home').addEventListener('click',()=>{home();focusHeading();});
 
 const tvButton=document.querySelector('#tv-mode');
-let tvMode=/smart.?tv|tizen|webos|netcast|hbbtv|viera|googletv|bravia|aft[a-z]/i.test(navigator.userAgent);
+let tvMode=/smart.?tv|tizen|webos|netcast|hbbtv|viera|googletv|android.?tv|bravia|crkey|\btv\b|aft[a-z]/i.test(navigator.userAgent);
+try {
+  const tvParam=new URLSearchParams(location.search).get('tv');
+  if(tvParam!==null) localStorage.setItem('train-math-tv',tvParam==='0'?'0':'1');
+} catch (error) {}
 try {
   const preference=localStorage.getItem('train-math-tv');
   if(preference!==null) tvMode=preference==='1';

@@ -4,7 +4,7 @@ Trò chơi ôn tập Toán lớp 2, học kỳ 1. Mở `public/index.html` để
 
 ## Chơi bằng remote TV
 
-Mở trang web trên TV, chọn **Chế độ TV** nếu tính năng chưa tự bật. Dùng **mũi tên** để di chuyển, **OK** để chọn. Ở câu điền số, chọn ô cần nhập rồi dùng bàn phím số trên màn hình. Phím **Xóa** xóa chữ số cuối.
+Mở trang web trên TV, chọn **Chế độ TV** nếu tính năng chưa tự bật (hoặc mở địa chỉ kèm `?tv=1` để bật và ghi nhớ; `?tv=0` để tắt). Ở chế độ TV, con trỏ chuột được ẩn. Dùng **mũi tên** để nhảy giữa các nút, **OK** để chọn. Ở câu điền số, chọn ô cần nhập rồi dùng bàn phím số trên màn hình. Phím **Xóa** xóa chữ số cuối.
 
 ## Cách tính điểm theo ga
 
