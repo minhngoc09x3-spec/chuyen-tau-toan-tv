@@ -58,6 +58,7 @@ progress{width:100%;height:12px;accent-color:var(--blue);display:block;margin:10
 .tv-mode .actions,.tv-mode .choices{margin-top:9px}
 @media(min-width:900px){.tv-mode{font-size:clamp(18px,1.32vw,28px)}.tv-mode main,.tv-mode header>div{width:min(1280px,calc(100% - 72px))}.tv-mode .play{max-width:980px}.tv-mode .station{min-height:172px}.tv-mode .station small,.tv-mode .muted{font-size:1rem}.tv-mode .btn,.tv-mode .choice{min-height:49px}}
 
+body{background:#e2f6fb}header{background:#f8fdff}.hero{background:#c5eff4}.station{border-color:#a8dce5}.station-icon{font-size:1.65rem}.family-wish,.section{color:#075a75}.ticket{background:#d9f6ee;color:#075a75}.station:disabled{opacity:.62}
 </style></head>
 <body>
 <header><div><button class="brand" id="home"><b aria-hidden="true">🚂</b>Chuyến tàu Toán học</button><div class="header-controls"><button type="button" class="tv-switch" id="tv-mode" aria-pressed="false">Chế độ TV</button><span class="ticket" id="ticket"></span></div></div></header>
@@ -67,14 +68,14 @@ progress{width:100%;height:12px;accent-color:var(--blue);display:block;margin:10
 const app = document.querySelector('#app');
 const ticket = document.querySelector('#ticket');
 const stations = [
-  ['Số học','1 2','#e4edff','Số đến 100, tia số, cộng và trừ.'],
-  ['Hình học','△ ◇','#eee5ff','Hình, đường và ba điểm thẳng hàng.'],
-  ['Giải toán','✎','#ffe8d8','Chọn phép tính, tính và trả lời.'],
-  ['Đo lường và thời gian','◷','#d9f5e8','Thước, cân, lít, đồng hồ và lịch.']
+  ['Rạn san hô','🐠','#d9f5ff','Bài kiểm tra đầu tiên dưới biển.'],
+  ['Vườn hải quỳ','🪸','#ffe4ed','Tiếp tục tìm kho báu.'],
+  ['Hang ngọc trai','🐙','#e9e4ff','Thử sức với đề tiếp theo.'],
+  ['Kho báu đại dương','🐬','#d9f8ee','Hoàn thành hành trình của Sóc.']
 ];
 let record = {stamps:[]};
-try { const data = JSON.parse(localStorage.getItem('train-math-missions-v1')); if (data && Array.isArray(data.stamps)) record = data; } catch (error) {}
-function save(){try {localStorage.setItem('train-math-missions-v1',JSON.stringify(record));} catch (error) {}}
+try { const data = JSON.parse(localStorage.getItem('ocean-math-missions-v1')); if (data && Array.isArray(data.stamps)) record = data; } catch (error) {}
+function save(){try {localStorage.setItem('ocean-math-missions-v1',JSON.stringify(record));} catch (error) {}}
 let game;
 let random=Math.random;
 const rnd = (a,b) => a + Math.floor(random()*(b-a+1));
@@ -319,7 +320,7 @@ const btn = (text, action, primary=false, extra='') =>
   `<button type="button" class="btn${primary?' primary':''}" data-action="${action}" ${extra}>${text}</button>`;
 const chooseButton = (label,key,index,pressed) =>
   `<button type="button" class="choice" data-action="select" data-key="${key}" data-index="${index}" aria-pressed="${pressed}">${label}</button>`;
-function updateTicket(){ticket.textContent=`🎟 ${record.stamps.length}/4 con dấu`;}
+function updateTicket(){ticket.textContent=`🎁 ${record.stamps.length}/4 món quà`;}
 function focusHeading(){const heading=app.querySelector('h1,h2');if(heading) heading.focus();}
 function home(){
   game=null;
@@ -328,23 +329,27 @@ function home(){
   app.innerHTML=`<section class="hero">
     <div class="hero-copy"><p class="eyebrow">Một lời nhắn yêu thương từ gia đình</p>
     <p class="family-wish">Bố mẹ chúc Sóc ôn luyện tốt, đạt điểm cao trong kỳ thi học kỳ 1!</p>
-    <p class="game-intro">Cùng bố mẹ chinh phục từng ga Toán nhé.</p>
+    <p class="game-intro">Cùng Sóc khám phá đại dương và nhận quà từ bố mẹ nhé.</p>
     ${btn('Bắt đầu chơi','start-game',true)}${tvMode?'<p class="tv-instructions">Dùng phím mũi tên để di chuyển và OK để chọn.</p>':''}</div>
     <img src="./soc-va-gia-dinh.jpg" alt="Bố mẹ vui mừng cổ vũ Sóc bên bài ôn tập Toán"></section>
     <section id="game-start" aria-label="Chuyến tàu Toán học">
-    <h1 class="section">Chuyến tàu Toán học</h1>
-    <p class="muted">Lớp 2 · Học kỳ 1. Mỗi ga có 100 câu. Làm ${stationSize} câu và đạt ${passScore} điểm để hoàn thành ga.</p>
-    <h2 class="section">Chọn ga để luyện</h2><div class="stations">
-    ${stations.map(([name,icon,tint,description],i)=>`<button type="button" class="station" style="--tint:${tint}" data-action="station" data-index="${i}">
+    <h1 class="section">Phiêu lưu dưới đáy đại dương</h1>
+    <p class="muted">Mỗi bài gồm 10 câu trộn nhiều dạng. Đạt ${passScore} điểm để nhận quà và mở bài tiếp theo.</p>
+    <h2 class="section">Chọn bài kiểm tra</h2><div class="stations">
+    ${stations.map(([name,icon,tint,description],i)=>`<button type="button" class="station" style="--tint:${tint}" data-action="station" data-index="${i}" ${i>0&&!record.stamps.includes(i-1)?'disabled':''}>
     <span class="station-icon" aria-hidden="true">${icon}</span><strong>${name}</strong><small>${description}</small>
-    ${record.stamps.includes(i)?'<small class="stamp">✓ Đã có dấu</small>':''}</button>`).join('')}</div>`;
+    ${record.stamps.includes(i)?'<small class="stamp">🎁 Đã nhận quà</small>':i>0&&!record.stamps.includes(i-1)?'<small>🔒 Hoàn thành bài trước để mở</small>':'<small>🔓 Sẵn sàng khám phá</small>'}</button>`).join('')}</div>`;
 
 }
 function begin(mode,station=null,retry=null){
   let questions;
   if(mode==='practice'){
     const previous=previousRounds[station];
-    questions=shuffle(stationBanks[station].filter(item=>!previous.includes(item))).slice(0,stationSize);
+    const pools=stationBanks.map(bank=>bank.filter(item=>!previous.includes(item)));
+    const multiple=item=>Boolean(item.options||item.figures||item.points);
+    const chosen=[...shuffle(pools[0].filter(multiple)).slice(0,2),...shuffle(pools[1].filter(multiple)).slice(0,1),...shuffle(pools[2]).slice(0,1),...shuffle(pools[3].filter(multiple)).slice(0,2)];
+    const written=shuffle([].concat(...pools.map(bank=>bank.filter(item=>!multiple(item)&&!chosen.includes(item)))));
+    questions=shuffle(chosen).concat(written.slice(0,4));
     previousRounds[station]=questions;
   } else if(mode==='exam'){
     questions=shuffle([].concat(...stationBanks.map(bank=>shuffle(bank).slice(0,3))));
@@ -430,7 +435,7 @@ function render(){
     </div><p class="muted">Câu ${game.index+1}/${game.questions.length} · Đã làm <span id="answered">${answered}</span>/${game.questions.length}</p>
     <progress value="${game.index+1}" max="${game.questions.length}" aria-label="Vị trí trong bài"></progress>
     <nav class="choices" aria-label="Chọn câu hỏi">${game.questions.map((item,i)=>`<button type="button" class="dot${full(item,game.states[i].value)?' done':''}" aria-current="${i===game.index}" aria-label="Câu ${i+1}" data-action="jump" data-index="${i}">${i+1}</button>`).join('')}</nav>
-    <section class="card"><div class="row"><span class="topic">${question.topic}</span>${hasSpeech?btn('🔊 Nghe đề','listen'):''}</div>
+    <section class="card"><div class="row"><span class="topic">${game.mode==='practice'?(game.index<6?'PHẦN 1 · TRẮC NGHIỆM':'PHẦN 2 · TỰ LUẬN')+' · ':''}${question.topic}</span>${hasSpeech?btn('🔊 Nghe đề','listen'):''}</div>
     <h2 class="prompt" id="question" tabindex="-1">${esc(question.prompt)}</h2>
     ${question.art?`<canvas id="art" class="figure" role="img" aria-label="${esc(artLabel(question))}"></canvas>`:''}
     ${question.calendar?calendarDisplay(question.calendar):''}
@@ -510,7 +515,7 @@ function results(){
   app.innerHTML=`<div class="play"><section class="card">
     <h1 tabindex="-1">${title}</h1>
     <p class="score">${practice?`${count}/${stationSize} điểm`:`Đúng ${count}/${questions.length} câu`}</p>
-    ${practice?(passed?'<p class="stamp">✓ Hoàn thành nhiệm vụ. Ga này đã có dấu trên vé.</p>':`<p>Chưa hoàn thành nhiệm vụ. Con cần ít nhất ${passScore}/${stationSize} điểm. Hãy chơi lại ga này nhé.</p>`):''}
+    ${practice?(passed?'<p class="stamp">🎁 Sóc đã mở được một món quà yêu thương từ bố mẹ! Giỏi lắm con!</p>':`<p>Chưa hoàn thành nhiệm vụ. Con cần ít nhất ${passScore}/${stationSize} điểm. Hãy chơi lại bài này nhé.</p>`):''}
     <div class="actions">${!practice&&game.retry.length?btn('Làm lại các câu sai','retry',true):''}
     ${btn(practice?'Chơi lại ga này':'Ôn thi lượt mới','again',practice&&!passed||!practice&&!game.retry.length)}
     ${btn('Về bản đồ','home',passed)}</div>
