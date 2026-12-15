@@ -96,7 +96,7 @@ function read(n){
 }
 function carrying(subtract){
   const t=rnd(subtract?2:1,7), u=rnd(subtract?0:1,subtract?8:9);
-  const v=rnd(1,subtract?t-1:9-t), w=rnd(subtract?u+1:10-u,9);
+  const v=rnd(1,subtract?t-1:8-t), w=rnd(subtract?u+1:10-u,9);
   const a=t*10+u,b=v*10+w, sign=subtract?'−':'+', result=subtract?a-b:a+b;
   const solution = subtract
     ? `Mượn 1 chục. ${u+10} − ${w} = ${(result%10)}. Hàng chục còn ${t-1} − ${v} = ${Math.floor(result/10)}.`
@@ -105,10 +105,10 @@ function carrying(subtract){
     subtract?'Đổi 1 chục thành 10 đơn vị để trừ hàng đơn vị trước.':'Cộng hàng đơn vị trước và nhớ 1 chục.',solution+` Kết quả là ${result}.`,{art:['column',a,b,sign]});
 }
 const arithmetic = [
-  ()=>{const n=rnd(0,100);return q('Viết số',`Viết số “${read(n)}”.`,n,'Hãy đọc lại tên số rồi viết bằng chữ số.',`“${read(n)}” viết là ${n}.`);},
+  ()=>{const n=rnd(0,100);return q('Viết số',`Viết “${read(n)}” bằng chữ số.`,n,'Hãy đọc lại tên số rồi viết bằng chữ số.',`“${read(n)}” viết là ${n}.`);},
   ()=>{const n=rnd(10,100);return q('Đọc số',`Số ${n} đọc thế nào?`,read(n),'Đọc phần chục trước rồi đến phần đơn vị. Số 100 đọc là một trăm.',`${n} đọc là “${read(n)}”.`,options([n,(n+11)%101,(n+23)%101,(n+30)%101].map(read)));},
-  ()=>{const t=rnd(1,9),u=rnd(0,9);return q('Chục và đơn vị',`Tách số ${10*t+u} thành chục và đơn vị.`,[t,u],'Chữ số bên trái là số chục.',`Số này gồm ${t} chục và ${u} đơn vị.`,{fields:['Số chục','Số đơn vị']});},
-  ()=>{const a=rnd(0,100),b=rnd(0,3)===0?a:rnd(0,100),s=a===b?'=':a<b?'<':'>';return q('So sánh số',`Chọn dấu cho ${a} □ ${b}.`,s,'So sánh số chữ số, rồi so sánh từng hàng từ trái sang phải.',`${a} ${s} ${b}.`,{options:['<','>','=']});},
+  ()=>{const t=rnd(1,9),u=rnd(0,9);return q('Chục và đơn vị',`Số ${10*t+u} gồm mấy chục và mấy đơn vị?`,[t,u],'Chữ số bên trái là số chục.',`Số này gồm ${t} chục và ${u} đơn vị.`,{fields:['Số chục','Số đơn vị']});},
+  ()=>{const a=rnd(0,100),b=rnd(0,3)===0?a:rnd(0,100),s=a===b?'=':a<b?'<':'>';return q('So sánh số',`Điền dấu thích hợp vào ô trống: ${a} □ ${b}.`,s,'So sánh số chữ số, rồi so sánh từng hàng từ trái sang phải.',`${a} ${s} ${b}.`,{options:['<','>','=']});},
   ()=>{const n=rnd(1,99);return q('Số liền trước và số liền sau',`Tìm số liền trước và số liền sau của ${n}.`,[n-1,n+1],'Bớt 1 để tìm số liền trước, thêm 1 để tìm số liền sau.',`${n-1}, ${n}, ${n+1} là ba số liên tiếp.`,{fields:['Số liền trước','Số liền sau']});},
   ()=>{const start=rnd(0,95),i=rnd(1,4);return q('Tia số','Điền số còn thiếu trên tia số.',start+i,'Mỗi vạch sang phải tăng thêm 1.',`Số còn thiếu là ${start+i}.`,{art:['line',start,i]});},
   ()=>{const a=rnd(11,43),b=rnd(2,10),values=[a,b,a+b],i=rnd(0,2);return q('Số hạng và tổng',`Trong ${a} + ${b} = ${a+b}, ${['số hạng thứ nhất','số hạng thứ hai','tổng'][i]} là số nào?`,values[i],'Hai số đem cộng là số hạng. Kết quả là tổng.',`${a} và ${b} là hai số hạng. ${a+b} là tổng.`,options(values));},
@@ -121,7 +121,7 @@ const shapes = ['tam giác','tứ giác','điểm','đoạn thẳng','đường 
 const shapeHints = ['Tam giác có ba cạnh.','Tứ giác có bốn cạnh.','Điểm được vẽ bằng một chấm.','Đoạn thẳng có hai đầu mút.','Đường thẳng kéo dài về cả hai phía.','Đường cong uốn lượn.','Đường gấp khúc gồm các đoạn thẳng nối tiếp.'];
 const geometry = shapes.map((shape,i)=>()=>{
   const figures=shuffle([shape,...shuffle(shapes.filter(s=>s!==shape)).slice(0,3)]);
-  return q('Nhận dạng hình',`Chọn hình vẽ thể hiện ${shape}.`,shape,shapeHints[i],`Hình ${'ABCD'[figures.indexOf(shape)]}. ${shapeHints[i]}`,{figures,variant:rnd(0,1)});
+  return q('Nhận dạng hình',`Hình nào dưới đây là ${shape==='điểm'?'một điểm':shape}?`,shape,shapeHints[i],`Hình ${'ABCD'[figures.indexOf(shape)]}. ${shapeHints[i]}`,{figures,variant:rnd(0,1)});
 });
 geometry.push(()=>{
   const letters=shuffle(['A','B','C','D','E']), answer=letters.slice(0,3).sort(), slope=pick([-25,0,25]);
@@ -129,24 +129,25 @@ geometry.push(()=>{
   return q('Ba điểm thẳng hàng','Chọn ba điểm nằm trên cùng một đường thẳng.',answer,'Tưởng tượng đặt thước thẳng qua các điểm.',`Ba điểm ${answer.join(', ')} thẳng hàng.`,{points,art:['points',points]});
 });
 function story(kind){
-  const a=rnd(16,43),b=rnd(3,12),item=pick(['nhãn dán','quả táo','viên bi','bút chì']);
+  const a=rnd(16,43),b=rnd(3,12),item=pick(['nhãn dán','quả táo','viên bi','chiếc bút chì']);
   const [prompt,add,subject,verb,hint] = [
-    [`Lan có ${a} ${item}. Lan được tặng thêm ${b} ${item}. Hỏi Lan có tất cả bao nhiêu ${item}?`,true,'Lan','có tất cả','Lan nhận thêm đồ.'],
-    [`Lan có ${a} ${item}. Lan cho bạn ${b} ${item}. Hỏi Lan còn lại bao nhiêu ${item}?`,false,'Lan','còn lại','Số đồ của Lan giảm đi.'],
+    [`Trong giỏ có ${a} quả cam. Mẹ bỏ thêm ${b} quả cam vào giỏ. Hỏi trong giỏ có tất cả bao nhiêu quả cam?`,true,'Trong giỏ','có tất cả',''],
+    [`Một cửa hàng có ${a} chiếc bánh, đã bán ${b} chiếc. Hỏi cửa hàng còn lại bao nhiêu chiếc bánh?`,false,'Cửa hàng','còn lại',''],
     [`Lan có ${a} ${item}, Mai có ${b} ${item}. Hỏi Lan có nhiều hơn Mai bao nhiêu ${item}?`,false,'Lan','có nhiều hơn Mai','Tìm phần chênh lệch giữa hai số đã biết.'],
     [`Lan có ${b} ${item}, Mai có ${a} ${item}. Hỏi Lan có ít hơn Mai bao nhiêu ${item}?`,false,'Lan','có ít hơn Mai','Lấy số lớn trừ số bé để tìm phần chênh lệch.'],
     [`Lan có ${a} ${item}. Mai có nhiều hơn Lan ${b} ${item}. Hỏi Mai có bao nhiêu ${item}?`,true,'Mai','có','Số của Mai bằng số của Lan thêm một phần.'],
     [`Lan có ${a} ${item}. Mai có ít hơn Lan ${b} ${item}. Hỏi Mai có bao nhiêu ${item}?`,false,'Mai','có','Số của Mai bằng số của Lan bớt một phần.']
   ][kind];
   const plus=`${a} + ${b}`,minus=`${a} − ${b}`,eq=add?plus:minus,n=add?a+b:a-b;
-  const sentence=result=>`${subject} ${verb} ${result} ${item}.`;
+  const unit=kind===0?'quả cam':kind===1?'chiếc bánh':item;
+  const sentence=result=>`${subject} ${verb} ${result} ${unit}.`;
   return q('Bài toán có lời văn',prompt,[eq,n,sentence(n)],hint,`${eq} = ${n}. ${sentence(n)}`,{story:[shuffle([plus,minus]),shuffle([sentence(a+b),sentence(a-b)])]});
 }
 const stories = Array.from({length:6},(_,i)=>()=>story(i));
 const units=['cm','kg','lít'];
 const days=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'];
 const measures=[
-  ...units.map((unit,i)=>()=>q('Chọn đơn vị đo',`Chọn đơn vị để đo ${['chiều dài chiếc bút chì','khối lượng một túi gạo','dung tích của bình nước'][i]}.`,unit,
+  ...units.map((unit,i)=>()=>q('Chọn đơn vị đo',`Em dùng đơn vị nào để đo ${['chiều dài của chiếc bút chì','khối lượng của túi gạo','dung tích của bình nước'][i]}?`,unit,
     ['Chiếc bút chì dài bao nhiêu?','Túi gạo nặng bao nhiêu?','Bình chứa được bao nhiêu nước?'][i],`Đơn vị phù hợp là ${unit}.`,options(units))),
   ...units.map(unit=>()=>{const a=rnd(12,41),b=rnd(2,11),add=pick([true,false]),n=add?a+b:a-b;const expression=`${a} ${unit} ${add?'+':'−'} ${b} ${unit}`;return q('Tính với đơn vị đo',`Tính ${expression}.`,n,`Tính phần số rồi giữ đơn vị ${unit}.`,`${expression} = ${n} ${unit}.`,{unit});}),
   ()=>{const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);return q('Độ dài đường gấp khúc','Tính độ dài đường gấp khúc ABCD.',a+b+c,'Cộng độ dài ba đoạn thẳng.',`${a} + ${b} + ${c} = ${a+b+c} cm.`,{unit:'cm',art:['zigzag',a,b,c]});},
@@ -154,30 +155,73 @@ const measures=[
   ()=>{const hour=rnd(1,12);return q('Xem đồng hồ','Đồng hồ chỉ mấy giờ?',hour,'Kim dài chỉ số 12. Đọc số mà kim ngắn chỉ.',`Kim ngắn chỉ ${hour}, kim dài chỉ 12. Đồng hồ chỉ ${hour} giờ.`,{unit:'giờ',art:['clock',hour]});},
   ()=>{const hour=rnd(1,12);return q('Chỉnh đồng hồ',`Đặt kim ngắn để đồng hồ chỉ ${hour} giờ.`,hour,'Kim dài đang ở số 12. Con chọn số giờ cho kim ngắn.',`Kim ngắn chỉ ${hour} và kim dài chỉ 12.`,{clock:true,art:['clock']});},
   ()=>{const year=2026,month=rnd(1,12),day=rnd(3,26),start=(new Date(year,month-1,1).getDay()+6)%7,n=days[(start+day-1)%7];return q('Xem lịch',`Ngày ${day} tháng ${month} là thứ mấy?`,n,`Tìm ô số ${day} rồi nhìn lên tên cột.`,`Ngày ${day} tháng ${month} là ${n}.`,{...options([n,...shuffle(days.filter(d=>d!==n)).slice(0,3)]),calendar:[year,month,day,start]});},
-  ()=>{const [prompt,unit,hint]=pick([['Một tiết học dài khoảng 35 …','phút','Một tiết học ngắn hơn một giờ.'],['Từ 8 giờ đến 9 giờ là 1 …','giờ','Hai mốc giờ cách nhau một giờ.'],['Từ thứ Hai đến thứ Ba liền sau là 1 …','ngày','Hai ngày liên tiếp cách nhau một ngày.'],['Một năm có 12 …','tháng','Các tháng được đánh số từ 1 đến 12.']]);return q('Đơn vị thời gian',prompt,unit,hint,prompt.replace('…',unit)+'.',options(['phút','giờ','ngày','tháng']));}
+  ()=>{const [prompt,unit,hint]=pick([['Một tiết học dài khoảng 35 …','phút','Một tiết học ngắn hơn một giờ.'],['Từ 8 giờ đến 9 giờ là 1 …','giờ','Hai mốc giờ cách nhau một giờ.'],['Từ hôm nay đến ngày mai là 1 …','ngày','Hai ngày liên tiếp cách nhau một ngày.'],['Một năm có 12 …','tháng','Các tháng được đánh số từ 1 đến 12.']]);return q('Đơn vị thời gian',prompt,unit,hint,prompt.replace('…',unit)+'.',options(['phút','giờ','ngày','tháng']));}
 ];
 
 const stationSize=15;
 const passScore=8;
 const weights=[.5,.5,.5,.5,.5,1,.5,.5,.5,.5,.5,.5,.5,2,1];
-const extraQuestions=[
-  ()=>{const start=rnd(1,25),step=pick([2,3,4,5,10]),next=start+step*5,last=start+step*6;return q('Dãy số',`Điền hai số tiếp theo: ${Array.from({length:5},(_,i)=>start+step*i).join('; ')}; …; …`,[next,last],`Mỗi số hơn số đứng trước ${step}.`,`Hai số tiếp theo là ${next} và ${last}.`,{fields:['Số tiếp theo','Số sau nữa']});},
-  ()=>{const base=rnd(1,8)*10,n=base+rnd(2,9);return q('Số tròn chục',`Số liền sau của số tròn chục ${base} là số nào?`,base+1,'Thêm 1 vào số đã cho.',`${base} + 1 = ${base+1}.`,options([base-1,base,base+1,n]));},
-  ()=>{const tens=rnd(5,9),n=tens*10,used=rnd(21,n-1),left=n-used;return q('Bài toán thực tế',`Cô giáo có ${tens} chục món quà, phát ${used} món. Hỏi còn lại bao nhiêu món?`,left,'Đổi số chục ra số rồi thực hiện phép trừ.',`${tens} chục = ${n}. ${n} − ${used} = ${left} món.`,options([left,n,left+1,left+2]));},
-  ()=>{const start=rnd(1,20),step=pick([2,3,5]),a=start+step*5,b=a+step;return q('Quy luật dãy số',`Dãy số ${Array.from({length:5},(_,i)=>start+i*step).join('; ')}; …; … Hai số tiếp theo là gì?`,`${a}; ${b}`,'Tìm số tăng thêm giữa hai số liền nhau.',`Mỗi bước thêm ${step}, hai số tiếp theo là ${a}; ${b}.`,options([`${a}; ${b}`,`${a+1}; ${b+1}`,`${a-step}; ${a}`,`${a}; ${b+step}`]));},
-  ()=>{const largest=pick([true,false]);const round=largest?90:10;const repeated=largest?11:99;return q('Tìm hiệu',largest?'Tìm hiệu của số tròn chục lớn nhất có hai chữ số và số nhỏ nhất có hai chữ số giống nhau.':'Tìm hiệu của số lớn nhất có hai chữ số giống nhau và số tròn chục nhỏ nhất có hai chữ số.',largest?79:89,'Tìm hai số theo đề bài rồi lấy số thứ nhất trừ số thứ hai.',largest?`Số tròn chục lớn nhất có hai chữ số là ${round}. Số nhỏ nhất có hai chữ số giống nhau là ${repeated}. ${round} − ${repeated} = 79.`:`Số lớn nhất có hai chữ số giống nhau là ${repeated}. Số tròn chục nhỏ nhất có hai chữ số là ${round}. ${repeated} − ${round} = 89.`);},
-  ()=>{const unit=pick(['cm','kg','lít']),a=rnd(20,45),b=rnd(10,20),c=rnd(1,9),result=a+b-c;return q('Tính với đơn vị',`Tính ${a} ${unit} + ${b} ${unit} − ${c} ${unit}.`,result,'Tính từ trái sang phải.',`${a} + ${b} = ${a+b}; ${a+b} − ${c} = ${result} ${unit}.`,{unit});}
-];
+function neighbourQuestion(){
+  const tens=rnd(1,9), number=tens*10,ones=rnd(1,8);
+  const [target,n]=pick([
+    ['số tròn chục nhỏ nhất có hai chữ số',10],
+    ['số tròn chục lớn nhất có hai chữ số',90],
+    ['số nhỏ nhất có hai chữ số giống nhau',11],
+    [`số gồm ${tens} chục và ${ones} đơn vị`,number+ones],
+    [String(number),number]
+  ]);
+  const after=pick([true,false]), answer=after?n+1:n-1;
+  const explanation=target===String(n)?'':`${target[0].toUpperCase()+target.slice(1)} là ${n}. `;
+  return q('Số liền trước, số liền sau',`Số nào liền ${after?'sau':'trước'} ${target}?`,answer,'',
+    `${explanation}${n} ${after?'+':'−'} 1 = ${answer}.`,options([n-1,n,n+1,n+2]));
+}
+function giftQuestion(){
+  const tens=rnd(5,9),total=tens*10,used=rnd(21,total-5),left=total-used;
+  const [prompt,unit]=pick([
+    [`Cô giáo chuẩn bị ${tens} chục món quà. Cô phát cho ${used} bạn, mỗi bạn một món. Hỏi cô còn lại bao nhiêu món quà?`,'món quà'],
+    [`Cửa hàng có ${tens} chục quyển vở, đã bán ${used} quyển. Hỏi cửa hàng còn lại bao nhiêu quyển vở?`,'quyển vở'],
+    [`Bác Tư hái được ${tens} chục quả cam. Bác đem biếu ${used} quả. Hỏi bác còn lại bao nhiêu quả cam?`,'quả cam']
+  ]);
+  return q('Bài toán có lời văn',prompt,left,'',`${tens} chục là ${total}. ${total} − ${used} = ${left} (${unit}).`,
+    options([left,left-1,left+1,total]));
+}
+function sequenceQuestion(){
+  const start=rnd(1,20),step=pick([2,3,4,5,10]),a=start+step*5,b=a+step;
+  const numbers=Array.from({length:5},(_,i)=>start+i*step).join(', ');
+  return q('Quy luật dãy số',`Hai số tiếp theo trong dãy ${numbers}, … là những số nào?`,`${a}; ${b}`,'',
+    `Mỗi số hơn số liền trước ${step} đơn vị. Hai số tiếp theo là ${a} và ${b}.`,
+    options([`${a}; ${b}`,`${a+1}; ${b+1}`,`${a-step}; ${a}`,`${a}; ${b+step}`]));
+}
+function differenceQuestion(){
+  const [first,a,second,b]=pick([
+    ['số tròn chục lớn nhất có hai chữ số',90,'số nhỏ nhất có hai chữ số giống nhau',11],
+    ['số lớn nhất có hai chữ số',99,'số tròn chục nhỏ nhất có hai chữ số',10],
+    ['số lớn nhất có hai chữ số khác nhau',98,'số nhỏ nhất có hai chữ số',10],
+    ['số liền trước của 80',79,'số liền sau của 29',30],
+    ['số gồm 7 chục và 5 đơn vị',75,'số nhỏ nhất có hai chữ số giống nhau',11],
+    ['số tròn chục lớn nhất có hai chữ số',90,'số liền trước của 40',39],
+    ['số lớn nhất có hai chữ số giống nhau',99,'số gồm 4 chục và 2 đơn vị',42],
+    ['số liền sau của 68',69,'số tròn chục nhỏ nhất có hai chữ số',10]
+  ]);
+  return q('Tìm hiệu',`Số bị trừ là ${first}. Số trừ là ${second}. Tìm hiệu của hai số đó.`,a-b,'',
+    `Số bị trừ là ${a}. Số trừ là ${b}. Hiệu là ${a} − ${b} = ${a-b}.`);
+}
+function unitExpression(unit,add){
+  const a=rnd(15,42),b=rnd(10,27),c=rnd(5,19);
+  const sign=add?'+':'−',result=add?a+b+c:a+b-c;
+  return q('Tính với đơn vị đo',`Tính ${a} ${unit} + ${b} ${unit} ${sign} ${c} ${unit}.`,result,'',
+    `${a} ${unit} + ${b} ${unit} = ${a+b} ${unit}. ${a+b} ${unit} ${sign} ${c} ${unit} = ${result} ${unit}.`,{unit});
+}
 function sortedQuestion(){
   const values=shuffle(Array.from({length:9},(_,i)=>(i+1)*10+rnd(0,9))).slice(0,5).sort((a,b)=>a-b);
   const answer=values.join('; ');
   const reversed=[...values].reverse().join('; ');
   const swap=(a,b)=>{const v=[...values];[v[a],v[b]]=[v[b],v[a]];return v.join('; ');};
-  return q('Thứ tự các số',`Dãy nào gồm các số ${shuffle(values).join('; ')} theo thứ tự tăng dần?`,answer,'So sánh các số từ bé đến lớn.',`Thứ tự tăng dần là ${answer}.`,options([answer,reversed,swap(0,1),swap(2,3)]));
+  return q('Thứ tự các số','Dãy số nào được viết theo thứ tự từ bé đến lớn?',answer,'So sánh các số từ bé đến lớn.',`Thứ tự tăng dần là ${answer}.`,options([answer,reversed,swap(0,1),swap(2,3)]));
 }
 function weekdayQuestion(){
   const first=rnd(1,22),delta=rnd(2,6),day=rnd(0,6),target=(day+delta)%7,answer=days[target];
-  return q('Ngày trong tuần',`Ngày ${first} tháng 10 là ${days[day]}. Ngày ${first+delta} tháng 10 là thứ mấy?`,answer,'Đếm tiếp từng ngày trong tuần.',`Sau ${delta} ngày kể từ ${days[day]} là ${answer}.`,options([answer,...shuffle(days.filter(d=>d!==answer)).slice(0,3)]));
+  return q('Ngày trong tuần',`Ngày ${first} tháng 10 là ${days[day].toLowerCase()}. Sinh nhật của An vào ngày ${first+delta} tháng 10. Hỏi sinh nhật của An là thứ mấy?`,answer,'Đếm tiếp từng ngày trong tuần.',`Hai ngày cách nhau ${delta} ngày. Đếm thêm ${delta} ngày từ ${days[day].toLowerCase()}, ta được ${answer.toLowerCase()}.`,options([answer,...shuffle(days.filter(d=>d!==answer)).slice(0,3)]));
 }
 function quadrilateralQuestion(){
   const columns=pick([2,3]);
@@ -375,13 +419,22 @@ function begin(mode,station=null,retry=null){
   let questions;
   if(mode==='practice'){
     const previous=previousRounds[station];
-    const withoutPrevious=bank=>bank.filter(item=>!previous.includes(item));
-    const storyChoice=(()=>{const item=story(rnd(0,5));const answer=item.answer[1];return q(item.topic,item.prompt,answer,item.hint,item.solution,options([answer,answer+1,answer+10,answer+2]));})();
+    const comparison=story(pick([2,3,4,5]));
+    const answer=comparison.answer[1];
+    const storyChoice=q(comparison.topic,comparison.prompt,answer,'',comparison.solution,
+      options([answer,answer-1,answer+1,answer+10]));
     const calculations=[carrying(false),carrying(false),carrying(true),carrying(true)];
-    while(calculations[1].prompt===calculations[0].prompt) calculations[1]=carrying(false);
-    while(calculations[3].prompt===calculations[2].prompt) calculations[3]=carrying(true);
-    questions=[extraQuestions[1](),sortedQuestion(),extraQuestions[3](),weekdayQuestion(),storyChoice,extraQuestions[2](),quadrilateralQuestion(),...calculations,extraQuestions[5](),extraQuestions[5](),story(rnd(0,5)),extraQuestions[4]()];
-    while(questions[12].unit===questions[11].unit) questions[12]=extraQuestions[5]();
+    for(const index of [1,3]){
+      while(calculations[index].prompt===calculations[index-1].prompt) calculations[index]=carrying(index===3);
+    }
+    const [firstUnit,secondUnit]=shuffle(units);
+    const first=neighbourQuestion(),last=differenceQuestion();
+    questions=[first,sortedQuestion(),sequenceQuestion(),weekdayQuestion(),storyChoice,giftQuestion(),
+      quadrilateralQuestion(),...calculations,unitExpression(firstUnit,false),unitExpression(secondUnit,true),
+      story(pick([0,1])),last];
+    for(const [index,make] of [[0,neighbourQuestion],[14,differenceQuestion]]){
+      while(previous[index]&&questions[index].prompt===previous[index].prompt) questions[index]=make();
+    }
     previousRounds[station]=questions;
   } else if(mode==='exam'){
     questions=shuffle([].concat(...stationBanks.map(bank=>shuffle(bank).slice(0,3))));
@@ -461,14 +514,14 @@ function render(){
   const exam=game.mode==='exam';
   const last=game.index===game.questions.length-1;
   const hasSpeech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  const title=exam?'Ôn thi tổng hợp':game.mode==='retry'?'Làm lại câu cần ôn':`Ga ${stations[game.station][0]}`;
+  const title=exam?'Ôn thi tổng hợp':game.mode==='retry'?'Làm lại câu cần ôn':`Bài kiểm tra · ${stations[game.station][0]}`;
   const answered=game.states.filter((entry,i)=>full(game.questions[i],entry.value)).length;
   app.innerHTML=`<div class="play"><div class="row">
     <div><p class="eyebrow">Lớp 2 · Học kỳ 1</p><h1 tabindex="-1">${title}</h1></div>${btn('Về bản đồ','home')}
     </div><p class="muted">Câu ${game.index+1}/${game.questions.length} · Đã làm <span id="answered">${answered}</span>/${game.questions.length}</p>
     <progress value="${game.index+1}" max="${game.questions.length}" aria-label="Vị trí trong bài"></progress>
     <nav class="choices" aria-label="Chọn câu hỏi">${game.questions.map((item,i)=>`<button type="button" class="dot${full(item,game.states[i].value)?' done':''}" aria-current="${i===game.index}" aria-label="Câu ${i+1}" data-action="jump" data-index="${i}">${i+1}</button>`).join('')}</nav>
-    <section class="card"><div class="row"><span class="topic">${game.mode==='practice'?(game.index<7?'PHẦN 1 · TRẮC NGHIỆM':'PHẦN 2 · TỰ LUẬN')+' · '+weights[game.index]+' điểm · ':''}${question.topic}</span>${hasSpeech?btn('🔊 Nghe đề','listen'):''}</div>
+    <section class="card"><div class="row"><span class="topic">${game.mode==='practice'?(game.index<7?'PHẦN 1 · TRẮC NGHIỆM':'PHẦN 2 · TỰ LUẬN')+' · '+String(weights[game.index]).replace('.',',')+' điểm · ':''}${question.topic}</span>${hasSpeech?btn('🔊 Nghe đề','listen'):''}</div>
     <h2 class="prompt" id="question" tabindex="-1">${esc(question.prompt)}</h2>
     ${question.art?`<canvas id="art" class="figure" role="img" aria-label="${esc(artLabel(question))}"></canvas>`:''}
     ${question.calendar?calendarDisplay(question.calendar):''}
@@ -545,13 +598,13 @@ function results(){
   updateTicket();
   game.retry=questions.filter((_,i)=>!correct[i]);
   game.summary=true;
-  const title=practice?`Kết quả ga ${stations[station][0]}`:exam?'Kết quả ôn thi':'Kết quả làm lại';
+  const title=practice?`Kết quả · ${stations[station][0]}`:exam?'Kết quả ôn thi':'Kết quả làm lại';
   app.innerHTML=`<div class="play"><section class="card">
     <h1 tabindex="-1">${title}</h1>
     <p class="score">${practice?`${score}/10 điểm`:`Đúng ${count}/${questions.length} câu`}</p>
     ${practice?(passed?'<p class="stamp">🎁 Sóc đã mở được một món quà yêu thương từ bố mẹ! Giỏi lắm con!</p>':`<p>Chưa hoàn thành nhiệm vụ. Con cần ít nhất ${passScore}/10 điểm. Hãy chơi lại bài này nhé.</p>`):''}
     <div class="actions">${!practice&&game.retry.length?btn('Làm lại các câu sai','retry',true):''}
-    ${btn(practice?'Chơi lại ga này':'Ôn thi lượt mới','again',practice&&!passed||!practice&&!game.retry.length)}
+    ${btn(practice?'Làm lại bài này':'Ôn thi lượt mới','again',practice&&!passed||!practice&&!game.retry.length)}
     ${btn('Về bản đồ','home',passed)}</div>
     <h2 class="section">Đáp án và lời giải</h2>
     <ol class="review">${questions.map((item,i)=>`<li>
