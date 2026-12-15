@@ -67,6 +67,7 @@ body{background:#e2f6fb}header{background:#f8fdff}.hero{background:#c5eff4}.stat
 .route .station{width:100%;height:calc(100% - 44px);padding:0;gap:0;align-items:stretch;border:2px solid #82dde3;background:#f2ffff}.route .station:disabled{opacity:1;border-color:#9cafbd;background:#e6edf2}.route .station:disabled img{filter:grayscale(.65) brightness(.68)}
 .route img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:17px 17px 0 0;display:block}.station-copy{display:grid;gap:5px;padding:12px}.route .station small{line-height:1.3}.station-status{font-weight:800;color:#10607a}.cleared .station-status{color:#126341}
 .map-gifts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.history{margin-top:24px}.history ul{margin:8px 0 0 20px}
 .journey-banner{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:10px 14px;border-radius:16px;background:#0b425b;color:#fff}.journey-banner img{width:62px;height:62px;object-fit:cover;border-radius:10px}
 .medal-result,.gift-panel{display:flex;align-items:center;gap:16px;border:1px solid #b9dcdf;border-radius:18px;background:#f2fcff;padding:16px;margin:14px 0}
 .medal{flex:none;display:grid;place-items:center;width:76px;height:76px;border:5px double #ffffffbd;border-radius:50%;color:#182948;background:var(--medal-color);font-size:2rem;box-shadow:0 4px 8px #1236523b}.crab{display:inline-block;font-size:1.9rem;animation:crab-snap .65s ease-in-out 3 alternate}
@@ -463,9 +464,19 @@ function home(){
       <small class="station-status">${locked?'🔒 Vượt chặng trước để mở':cleared?'✓ Đã vượt chặng':'Bắt đầu khám phá'}</small>
       ${Number.isFinite(best)?`<small>${medalFor(best)[2]} Huy chương ${medalFor(best)[1]}</small>`:''}</span></button></li>`;
     }).join('')}</ol>
-    <div class="map-gifts">${stations.map(([,gift],i)=>record.stamps.includes(i)?btn('🎁 '+gift,'gift',false,`data-index="${i}"`):'').join('')}</div></section>`;
+    <div class="map-gifts">${stations.map(([,gift],i)=>record.stamps.includes(i)?btn('🎁 '+gift,'gift',false,`data-index="${i}"`):'').join('')}</div>
+    ${historyHtml()}</section>`;
 
 }
+function historyHtml(){
+  const list=(record.history||[]).slice(-10).reverse();
+  const rows=list.map(h=>`<li>${new Date(h.time).toLocaleString('vi-VN')} · ${esc(stations[h.station]?stations[h.station][0]:'')} · ${h.score}/10 ${h.passed?'✓':''}</li>`).join('');
+  const confirmBox=resetAsk?`<p><strong>Xoá tiến trình và quà để chơi lại từ đầu?</strong></p>
+    <div class="actions">${btn('Xoá, giữ lịch sử','reset-keep',true)}${btn('Xoá cả lịch sử','reset-all')}${btn('Hủy','reset-cancel')}</div>`
+    :`<div class="actions">${btn('Chơi lại từ đầu','reset-ask')}</div>`;
+  return `<div class="history"><h2>Thành tích các lần chơi</h2>${rows?`<ul>${rows}</ul>`:'<p class="muted">Chưa có lần chơi nào.</p>'}${confirmBox}</div>`;
+}
+let resetAsk=false;
 function begin(mode,station=null,retry=null){
   if(mode==='practice'&&(!stations[station]||(station>0&&!record.stamps.includes(station-1)))) return;
   let questions;
@@ -652,6 +663,8 @@ function results(){
     const bestScores=record.bestScores||(record.bestScores={});
     bestScores[station]=Math.max(bestScores[station]||0,score);
     if(passed&&!record.stamps.includes(station)) record.stamps.push(station);
+    (record.history||(record.history=[])).push({station,score,passed,time:Date.now()});
+    record.history=record.history.slice(-100);
     save();
   }
   const [threshold,medal,icon,color,message]=practice?medalFor(score):[];
@@ -726,6 +739,12 @@ app.addEventListener('click',event=>{
     case 'map':home();showMap();break;
     case 'start-game':showMap();break;
     case 'gift':openGift(Number(button.dataset.index));break;
+    case 'reset-ask':resetAsk=true;home();app.querySelector('[data-action="reset-cancel"]').focus();break;
+    case 'reset-cancel':resetAsk=false;home();app.querySelector('[data-action="reset-ask"]').focus();break;
+    case 'reset-keep':case 'reset-all':{
+      const history=button.dataset.action==='reset-keep'?(record.history||[]):[];
+      record={stamps:[],history};save();resetAsk=false;home();showMap();break;
+    }
     case 'exam':begin('exam');break;
     case 'station':begin('practice',Number(button.dataset.index));break;
     case 'listen':speak();break;
