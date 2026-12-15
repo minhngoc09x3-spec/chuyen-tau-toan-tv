@@ -157,8 +157,17 @@ const measures=[
   ()=>{const [prompt,unit,hint]=pick([['Một tiết học dài khoảng 35 …','phút','Một tiết học ngắn hơn một giờ.'],['Từ 8 giờ đến 9 giờ là 1 …','giờ','Hai mốc giờ cách nhau một giờ.'],['Từ thứ Hai đến thứ Ba liền sau là 1 …','ngày','Hai ngày liên tiếp cách nhau một ngày.'],['Một năm có 12 …','tháng','Các tháng được đánh số từ 1 đến 12.']]);return q('Đơn vị thời gian',prompt,unit,hint,prompt.replace('…',unit)+'.',options(['phút','giờ','ngày','tháng']));}
 ];
 
-const stationSize=10;
+const stationSize=15;
 const passScore=8;
+const weights=[.5,.5,.5,.5,.5,1,.5,.5,.5,.5,.5,.5,.5,2,1];
+const extraQuestions=[
+  ()=>{const start=rnd(1,25),step=pick([2,3,4,5,10]),next=start+step*5,last=start+step*6;return q('Dãy số',`Điền hai số tiếp theo: ${Array.from({length:5},(_,i)=>start+step*i).join('; ')}; …; …`,[next,last],`Mỗi số hơn số đứng trước ${step}.`,`Hai số tiếp theo là ${next} và ${last}.`,{fields:['Số tiếp theo','Số sau nữa']});},
+  ()=>{const base=rnd(1,8)*10,n=base+rnd(2,9);return q('Số tròn chục',`Số liền sau của số tròn chục ${base} là số nào?`,base+1,'Thêm 1 vào số đã cho.',`${base} + 1 = ${base+1}.`,options([base-1,base,base+1,n]));},
+  ()=>{const tens=rnd(5,9),n=tens*10,used=rnd(21,n-1),left=n-used;return q('Bài toán thực tế',`Cô giáo có ${tens} chục món quà, phát ${used} món. Hỏi còn lại bao nhiêu món?`,left,'Đổi số chục ra số rồi thực hiện phép trừ.',`${tens} chục = ${n}. ${n} − ${used} = ${left} món.`,options([left,n,left+1,left+2]));},
+  ()=>{const start=rnd(1,20),step=pick([2,3,5]),a=start+step*5,b=a+step;return q('Quy luật dãy số',`Dãy số ${Array.from({length:5},(_,i)=>start+i*step).join('; ')}; …; … Hai số tiếp theo là gì?`,`${a}; ${b}`,'Tìm số tăng thêm giữa hai số liền nhau.',`Mỗi bước thêm ${step}, hai số tiếp theo là ${a}; ${b}.`,options([`${a}; ${b}`,`${a+1}; ${b+1}`,`${a-step}; ${a}`,`${a}; ${b+step}`]));},
+  ()=>{const base=rnd(2,9)*10,digit=rnd(1,Math.min(8,Math.floor(base/11))),n=digit*11;return q('Tìm hiệu',`Tìm hiệu của ${base} và số có hai chữ số giống nhau là ${n}.`,base-n,'Lấy số thứ nhất trừ số thứ hai.',`${base} − ${n} = ${base-n}.`);},
+  ()=>{const unit=pick(['cm','kg','lít']),a=rnd(20,45),b=rnd(10,20),c=rnd(1,9),result=a+b-c;return q('Tính với đơn vị',`Tính ${a} ${unit} + ${b} ${unit} − ${c} ${unit}.`,result,'Tính từ trái sang phải.',`${a} + ${b} = ${a+b}; ${a+b} − ${c} = ${result} ${unit}.`,{unit});}
+];
 const stationBanks=buildStationBanks();
 const previousRounds=stations.map(()=>[]);
 
@@ -334,7 +343,7 @@ function home(){
     <img src="./soc-va-gia-dinh.jpg" alt="Bố mẹ vui mừng cổ vũ Sóc bên bài ôn tập Toán"></section>
     <section id="game-start" aria-label="Chuyến tàu Toán học">
     <h1 class="section">Phiêu lưu dưới đáy đại dương</h1>
-    <p class="muted">Mỗi bài gồm 10 câu trộn nhiều dạng. Đạt ${passScore} điểm để nhận quà và mở bài tiếp theo.</p>
+    <p class="muted">Mỗi đề gồm 7 câu trắc nghiệm và 4 bài tự luận. Đạt ${passScore}/10 điểm để nhận quà và mở bài tiếp theo.</p>
     <h2 class="section">Chọn bài kiểm tra</h2><div class="stations">
     ${stations.map(([name,icon,tint,description],i)=>`<button type="button" class="station" style="--tint:${tint}" data-action="station" data-index="${i}" ${i>0&&!record.stamps.includes(i-1)?'disabled':''}>
     <span class="station-icon" aria-hidden="true">${icon}</span><strong>${name}</strong><small>${description}</small>
@@ -345,11 +354,15 @@ function begin(mode,station=null,retry=null){
   let questions;
   if(mode==='practice'){
     const previous=previousRounds[station];
-    const pools=stationBanks.map(bank=>bank.filter(item=>!previous.includes(item)));
-    const multiple=item=>Boolean(item.options||item.figures||item.points);
-    const chosen=[...shuffle(pools[0].filter(multiple)).slice(0,2),...shuffle(pools[1].filter(multiple)).slice(0,1),...shuffle(pools[2]).slice(0,1),...shuffle(pools[3].filter(multiple)).slice(0,2)];
-    const written=shuffle([].concat(...pools.map(bank=>bank.filter(item=>!multiple(item)&&!chosen.includes(item)))));
-    questions=shuffle(chosen).concat(written.slice(0,4));
+    const withoutPrevious=bank=>bank.filter(item=>!previous.includes(item));
+    const arithmeticChoices=shuffle(withoutPrevious(stationBanks[0]).filter(item=>item.options));
+    const shapes=shuffle(withoutPrevious(stationBanks[1]));
+    const time=shuffle(withoutPrevious(stationBanks[3]).filter(item=>item.calendar||item.options));
+    const storyChoice=(()=>{const item=story(rnd(0,5));const answer=item.answer[1];return q(item.topic,item.prompt,answer,item.hint,item.solution,options([answer,answer+1,answer+10,answer+2]));})();
+    const calculations=[carrying(false),carrying(false),carrying(true),carrying(true)];
+    while(calculations[1].prompt===calculations[0].prompt) calculations[1]=carrying(false);
+    while(calculations[3].prompt===calculations[2].prompt) calculations[3]=carrying(true);
+    questions=[arithmeticChoices[0],arithmeticChoices[1],extraQuestions[3](),time[0],storyChoice,extraQuestions[2](),shapes[0],...calculations,extraQuestions[5](),extraQuestions[5](),story(rnd(0,5)),extraQuestions[4]()];
     previousRounds[station]=questions;
   } else if(mode==='exam'){
     questions=shuffle([].concat(...stationBanks.map(bank=>shuffle(bank).slice(0,3))));
@@ -435,7 +448,7 @@ function render(){
     </div><p class="muted">Câu ${game.index+1}/${game.questions.length} · Đã làm <span id="answered">${answered}</span>/${game.questions.length}</p>
     <progress value="${game.index+1}" max="${game.questions.length}" aria-label="Vị trí trong bài"></progress>
     <nav class="choices" aria-label="Chọn câu hỏi">${game.questions.map((item,i)=>`<button type="button" class="dot${full(item,game.states[i].value)?' done':''}" aria-current="${i===game.index}" aria-label="Câu ${i+1}" data-action="jump" data-index="${i}">${i+1}</button>`).join('')}</nav>
-    <section class="card"><div class="row"><span class="topic">${game.mode==='practice'?(game.index<6?'PHẦN 1 · TRẮC NGHIỆM':'PHẦN 2 · TỰ LUẬN')+' · ':''}${question.topic}</span>${hasSpeech?btn('🔊 Nghe đề','listen'):''}</div>
+    <section class="card"><div class="row"><span class="topic">${game.mode==='practice'?(game.index<7?'PHẦN 1 · TRẮC NGHIỆM':'PHẦN 2 · TỰ LUẬN')+' · '+weights[game.index]+' điểm · ':''}${question.topic}</span>${hasSpeech?btn('🔊 Nghe đề','listen'):''}</div>
     <h2 class="prompt" id="question" tabindex="-1">${esc(question.prompt)}</h2>
     ${question.art?`<canvas id="art" class="figure" role="img" aria-label="${esc(artLabel(question))}"></canvas>`:''}
     ${question.calendar?calendarDisplay(question.calendar):''}
@@ -506,7 +519,8 @@ function results(){
   const practice=mode==='practice', exam=mode==='exam';
   const correct=states.map((state,i)=>matches(questions[i],state.value));
   const count=correct.filter(Boolean).length;
-  const passed=practice&&count>=passScore;
+  const score=practice?correct.reduce((sum,right,i)=>sum+(right?weights[i]:0),0):count;
+  const passed=practice&&score>=passScore;
   if(passed&&!record.stamps.includes(station)){record.stamps.push(station);save();}
   updateTicket();
   game.retry=questions.filter((_,i)=>!correct[i]);
@@ -514,8 +528,8 @@ function results(){
   const title=practice?`Kết quả ga ${stations[station][0]}`:exam?'Kết quả ôn thi':'Kết quả làm lại';
   app.innerHTML=`<div class="play"><section class="card">
     <h1 tabindex="-1">${title}</h1>
-    <p class="score">${practice?`${count}/${stationSize} điểm`:`Đúng ${count}/${questions.length} câu`}</p>
-    ${practice?(passed?'<p class="stamp">🎁 Sóc đã mở được một món quà yêu thương từ bố mẹ! Giỏi lắm con!</p>':`<p>Chưa hoàn thành nhiệm vụ. Con cần ít nhất ${passScore}/${stationSize} điểm. Hãy chơi lại bài này nhé.</p>`):''}
+    <p class="score">${practice?`${score}/10 điểm`:`Đúng ${count}/${questions.length} câu`}</p>
+    ${practice?(passed?'<p class="stamp">🎁 Sóc đã mở được một món quà yêu thương từ bố mẹ! Giỏi lắm con!</p>':`<p>Chưa hoàn thành nhiệm vụ. Con cần ít nhất ${passScore}/10 điểm. Hãy chơi lại bài này nhé.</p>`):''}
     <div class="actions">${!practice&&game.retry.length?btn('Làm lại các câu sai','retry',true):''}
     ${btn(practice?'Chơi lại ga này':'Ôn thi lượt mới','again',practice&&!passed||!practice&&!game.retry.length)}
     ${btn('Về bản đồ','home',passed)}</div>
