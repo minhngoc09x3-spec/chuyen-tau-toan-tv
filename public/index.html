@@ -165,9 +165,25 @@ const extraQuestions=[
   ()=>{const base=rnd(1,8)*10,n=base+rnd(2,9);return q('Số tròn chục',`Số liền sau của số tròn chục ${base} là số nào?`,base+1,'Thêm 1 vào số đã cho.',`${base} + 1 = ${base+1}.`,options([base-1,base,base+1,n]));},
   ()=>{const tens=rnd(5,9),n=tens*10,used=rnd(21,n-1),left=n-used;return q('Bài toán thực tế',`Cô giáo có ${tens} chục món quà, phát ${used} món. Hỏi còn lại bao nhiêu món?`,left,'Đổi số chục ra số rồi thực hiện phép trừ.',`${tens} chục = ${n}. ${n} − ${used} = ${left} món.`,options([left,n,left+1,left+2]));},
   ()=>{const start=rnd(1,20),step=pick([2,3,5]),a=start+step*5,b=a+step;return q('Quy luật dãy số',`Dãy số ${Array.from({length:5},(_,i)=>start+i*step).join('; ')}; …; … Hai số tiếp theo là gì?`,`${a}; ${b}`,'Tìm số tăng thêm giữa hai số liền nhau.',`Mỗi bước thêm ${step}, hai số tiếp theo là ${a}; ${b}.`,options([`${a}; ${b}`,`${a+1}; ${b+1}`,`${a-step}; ${a}`,`${a}; ${b+step}`]));},
-  ()=>{const base=rnd(2,9)*10,digit=rnd(1,Math.min(8,Math.floor(base/11))),n=digit*11;return q('Tìm hiệu',`Tìm hiệu của ${base} và số có hai chữ số giống nhau là ${n}.`,base-n,'Lấy số thứ nhất trừ số thứ hai.',`${base} − ${n} = ${base-n}.`);},
+  ()=>{const largest=pick([true,false]);const round=largest?90:10;const repeated=largest?11:99;return q('Tìm hiệu',largest?'Tìm hiệu của số tròn chục lớn nhất có hai chữ số và số nhỏ nhất có hai chữ số giống nhau.':'Tìm hiệu của số lớn nhất có hai chữ số giống nhau và số tròn chục nhỏ nhất có hai chữ số.',largest?79:89,'Tìm hai số theo đề bài rồi lấy số thứ nhất trừ số thứ hai.',largest?`Số tròn chục lớn nhất có hai chữ số là ${round}. Số nhỏ nhất có hai chữ số giống nhau là ${repeated}. ${round} − ${repeated} = 79.`:`Số lớn nhất có hai chữ số giống nhau là ${repeated}. Số tròn chục nhỏ nhất có hai chữ số là ${round}. ${repeated} − ${round} = 89.`);},
   ()=>{const unit=pick(['cm','kg','lít']),a=rnd(20,45),b=rnd(10,20),c=rnd(1,9),result=a+b-c;return q('Tính với đơn vị',`Tính ${a} ${unit} + ${b} ${unit} − ${c} ${unit}.`,result,'Tính từ trái sang phải.',`${a} + ${b} = ${a+b}; ${a+b} − ${c} = ${result} ${unit}.`,{unit});}
 ];
+function sortedQuestion(){
+  const values=shuffle(Array.from({length:9},(_,i)=>(i+1)*10+rnd(0,9))).slice(0,5).sort((a,b)=>a-b);
+  const answer=values.join('; ');
+  const reversed=[...values].reverse().join('; ');
+  const swap=(a,b)=>{const v=[...values];[v[a],v[b]]=[v[b],v[a]];return v.join('; ');};
+  return q('Thứ tự các số',`Dãy nào gồm các số ${shuffle(values).join('; ')} theo thứ tự tăng dần?`,answer,'So sánh các số từ bé đến lớn.',`Thứ tự tăng dần là ${answer}.`,options([answer,reversed,swap(0,1),swap(2,3)]));
+}
+function weekdayQuestion(){
+  const first=rnd(1,22),delta=rnd(2,6),day=rnd(0,6),target=(day+delta)%7,answer=days[target];
+  return q('Ngày trong tuần',`Ngày ${first} tháng 10 là ${days[day]}. Ngày ${first+delta} tháng 10 là thứ mấy?`,answer,'Đếm tiếp từng ngày trong tuần.',`Sau ${delta} ngày kể từ ${days[day]} là ${answer}.`,options([answer,...shuffle(days.filter(d=>d!==answer)).slice(0,3)]));
+}
+function quadrilateralQuestion(){
+  const columns=pick([2,3]);
+  const total=columns*(columns+1)/2;
+  return q('Đếm hình tứ giác','Hình dưới đây có bao nhiêu hình tứ giác?',total,'Đếm từng hình nhỏ, rồi đếm các hình ghép từ nhiều hình nhỏ.',`Có ${total} hình tứ giác khi đếm cả hình nhỏ và các hình ghép.`,{...options([total,total-1,total+1,total+2]),art:['quadrilaterals',columns]});
+}
 const stationBanks=buildStationBanks();
 const previousRounds=stations.map(()=>[]);
 
@@ -278,6 +294,11 @@ function drawShape(canvas, shape, variant) {
 function renderArt(canvas, art, value, reveal=false) {
   const [kind,a,b,d]=art;
   const c=pen(canvas,480,kind==='clock'?235:kind==='points'?185:140);
+  if(kind==='quadrilaterals'){
+    const width=300/a, left=90, top=25, bottom=115;
+    path(c,[[left,top],[left+300,top],[left+300,bottom],[left,bottom],[left,top]]);
+    for(let i=1;i<a;i++) path(c,[[left+i*width,top],[left+i*width,bottom]]);
+  }
   if(kind==='line'){
     path(c,[[29,76],[452,76],[441,66]]);path(c,[[452,76],[441,86]]);
     for(let i=0;i<6;i++){const x=44+72*i;path(c,[[x,68],[x,84]]);c.fillText(i===b?(reveal?a+i:'?'):a+i,x,107);}
@@ -355,14 +376,12 @@ function begin(mode,station=null,retry=null){
   if(mode==='practice'){
     const previous=previousRounds[station];
     const withoutPrevious=bank=>bank.filter(item=>!previous.includes(item));
-    const arithmeticChoices=shuffle(withoutPrevious(stationBanks[0]).filter(item=>item.options));
-    const shapes=shuffle(withoutPrevious(stationBanks[1]));
-    const time=shuffle(withoutPrevious(stationBanks[3]).filter(item=>item.calendar||item.options));
     const storyChoice=(()=>{const item=story(rnd(0,5));const answer=item.answer[1];return q(item.topic,item.prompt,answer,item.hint,item.solution,options([answer,answer+1,answer+10,answer+2]));})();
     const calculations=[carrying(false),carrying(false),carrying(true),carrying(true)];
     while(calculations[1].prompt===calculations[0].prompt) calculations[1]=carrying(false);
     while(calculations[3].prompt===calculations[2].prompt) calculations[3]=carrying(true);
-    questions=[arithmeticChoices[0],arithmeticChoices[1],extraQuestions[3](),time[0],storyChoice,extraQuestions[2](),shapes[0],...calculations,extraQuestions[5](),extraQuestions[5](),story(rnd(0,5)),extraQuestions[4]()];
+    questions=[extraQuestions[1](),sortedQuestion(),extraQuestions[3](),weekdayQuestion(),storyChoice,extraQuestions[2](),quadrilateralQuestion(),...calculations,extraQuestions[5](),extraQuestions[5](),story(rnd(0,5)),extraQuestions[4]()];
+    while(questions[12].unit===questions[11].unit) questions[12]=extraQuestions[5]();
     previousRounds[station]=questions;
   } else if(mode==='exam'){
     questions=shuffle([].concat(...stationBanks.map(bank=>shuffle(bank).slice(0,3))));
@@ -433,6 +452,7 @@ function artLabel(question){
     line:'Tia số có một vạch chưa điền',
     ruler:'Thước chia vạch từ 0 đến 10 xăng-ti-mét',
     column:'Phép tính đặt dọc',
+    quadrilaterals:`Hình chữ nhật được chia thành ${a} phần bằng các đoạn thẳng đứng.`,
     zigzag:`Đường gấp khúc. AB dài ${a} cm, BC dài ${b} cm, CD dài ${d} cm.`
   }[kind];
 }
